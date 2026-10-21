@@ -1,0 +1,141 @@
+---
+interface Props {
+  src?: string;
+}
+
+const { src } = Astro.props;
+---
+
+<span class="case">
+  <span class="disc">
+    {
+      src && (
+        <img src={src} alt="" width="300" height="300" loading="lazy" />
+      )
+    }
+  </span>
+</span>
+
+<style>
+  .case {
+    --plastic: oklch(0.2 0 0 / 0.06);
+    --edge: oklch(0 0 0 / 0.16);
+    --shine: oklch(1 0 0 / 0.85);
+    --sheen: oklch(1 0 0 / 0.6);
+
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    margin-block-end: var(--case-gap, 0);
+    border-radius: var(--radius-sm);
+    background:
+      linear-gradient(
+        135deg,
+        var(--sheen) 0%,
+        transparent 40% 70%,
+        var(--sheen) 100%
+      ),
+      var(--plastic);
+    box-shadow:
+      inset 0 0 0 1px var(--edge),
+      inset 0 0 0 2px var(--shine),
+      inset 0 0 0 5px oklch(1 0 0 / 0.1),
+      inset 0 0 0 6px oklch(from var(--edge) l c h / calc(alpha * 0.6)),
+      var(--shadow-sm);
+  }
+
+  :global(.dark) .case {
+    --plastic: oklch(1 0 0 / 0.05);
+    --edge: oklch(1 0 0 / 0.16);
+    --shine: oklch(1 0 0 / 0.08);
+    --sheen: oklch(1 0 0 / 0.1);
+  }
+
+  .case::before {
+    content: "";
+    position: absolute;
+    inset-block: 38%;
+    inset-inline-start: 2px;
+    inline-size: 6%;
+    z-index: 2;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: linear-gradient(90deg, var(--plastic), var(--shine));
+    box-shadow: inset 0 0 0 1px var(--edge);
+    pointer-events: none;
+  }
+
+  .case::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    background: linear-gradient(
+      115deg,
+      oklch(1 0 0 / 0) 30%,
+      oklch(1 0 0 / 0.22) 42%,
+      oklch(1 0 0 / 0) 52%
+    );
+    pointer-events: none;
+  }
+
+  .disc {
+    position: absolute;
+    inset: 6% 5% 6% 7%;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--surface);
+    mask: radial-gradient(circle, transparent 0 7%, #000 calc(7% + 0.5px));
+    box-shadow: 0 0 0 1px var(--image-outline);
+    transition: rotate var(--duration-slow) var(--ease-out);
+  }
+
+  .disc img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .disc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        circle,
+        oklch(1 0 0 / 0.55) 0 15%,
+        oklch(1 0 0 / 0.25) 15.5% 19%,
+        transparent 19.5%
+      ),
+      repeating-radial-gradient(
+        circle,
+        oklch(1 0 0 / 0) 0 2px,
+        oklch(1 0 0 / 0.035) 2px 3px
+      ),
+      conic-gradient(
+        from 30deg,
+        oklch(1 0 0 / 0) 0deg,
+        oklch(1 0 0 / 0.28) 40deg,
+        oklch(1 0 0 / 0) 90deg,
+        oklch(1 0 0 / 0) 180deg,
+        oklch(1 0 0 / 0.2) 220deg,
+        oklch(1 0 0 / 0) 270deg
+      );
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.25);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(a:hover) > .case .disc,
+    .case:hover .disc {
+      rotate: 24deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .disc {
+      transition: none;
+    }
+  }
+</style>

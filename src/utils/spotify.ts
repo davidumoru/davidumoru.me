@@ -188,3 +188,16 @@ export async function searchTracks(
     .slice(0, limit)
     .map(({ popularity, ...track }) => track);
 }
+
+export async function getSpotifyEmbed(
+  url: string,
+): Promise<{ title?: string; thumbnail_url?: string }> {
+  try {
+    const response = await fetch(
+      `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`,
+    );
+    return await response.json();
+  } catch {
+    return {};
+  }
+}

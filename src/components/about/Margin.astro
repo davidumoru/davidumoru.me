@@ -1,0 +1,49 @@
+---
+interface Props {
+  side?: "left" | "right";
+}
+
+const { side = "right" } = Astro.props;
+---
+
+<aside class:list={["margin", side]}>
+  <slot />
+</aside>
+
+<style>
+  .margin {
+    --margin-width: 10rem;
+    --margin-gap: var(--space-3xl);
+
+    display: flex;
+    justify-content: center;
+    gap: var(--space-md);
+    margin-block: var(--space-xl);
+  }
+
+  @media (width <= 72rem) {
+    .margin + .margin {
+      margin-block-start: 0;
+    }
+  }
+
+  @media (width > 72rem) {
+    .margin {
+      flex-direction: column;
+      inline-size: var(--margin-width);
+      margin-block: var(--space-md) 0;
+    }
+
+    .left {
+      float: left;
+      align-items: flex-end;
+      margin-inline-start: calc((var(--margin-width) + var(--margin-gap)) * -1);
+    }
+
+    .right {
+      float: right;
+      align-items: flex-start;
+      margin-inline-end: calc((var(--margin-width) + var(--margin-gap)) * -1);
+    }
+  }
+</style>

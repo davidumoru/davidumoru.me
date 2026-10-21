@@ -9,10 +9,41 @@ import RichLink from "../../../components/ui/RichLink.astro";
 import artAttack from "../../../assets/logos/art-attack.svg";
 import letterboxd from "../../../assets/logos/letterboxd.svg";
 import wallows from "../../../assets/logos/wallows.svg";
+import Margin from "../../../components/about/Margin.astro";
+import CdStack from "../../../components/spotify/CdStack.astro";
+import Scatter from "../../../components/about/Scatter.astro";
+import nigeriaFlag from "./nigeria-flag.svg";
+import cinema from "./cinema.webp";
+import manchesterUnited from "./manchester-united.webp";
+import basketball from "./basketball.webp";
+import encarta from "./encarta.svg";
+import dellLatitude from "./dell-latitude.webp";
+import crtTv from "./crt-tv.webp";
+import arduino from "./arduino.webp";
+import gearMotor from "./gear-motor.webp";
+import google2008 from "./google-2008.webp";
+import cambridgeCs from "./cambridge-cs.webp";
+import windowsXp from "./windows-xp.svg";
+import msPaint from "./ms-paint.png";
+import python from "./python.svg";
+import notepad from "./notepad.png";
+import html5 from "./html5.svg";
+import css3 from "./css3.svg";
 
 If you landed here, it probably means you have questions either about who I am or about this site you're on. I'll do my best to answer both.
 
 ## TL;DR
+
+<Scatter
+  width={18.5}
+  height={14}
+  pieces={[
+    { src: cinema, alt: "An empty cinema with red seats facing the screen", x: 0.5, y: 0.5, w: 9, r: 4, kind: "card" },
+    { src: manchesterUnited, alt: "Manchester United crest", x: 10.5, y: 0, w: 6.5, r: -6, kind: "icon" },
+    { src: nigeriaFlag, alt: "Flag of Nigeria", x: 8, y: 8.5, w: 5.5, r: -8, kind: "card" },
+    { src: basketball, alt: "A basketball sticker", x: 13, y: 7.5, w: 5.5, r: 12 },
+  ]}
+/>
 
 I'm David, a design engineer from Nigeria who's been building things for the web for about as long as I've had a computer.
 
@@ -21,20 +52,88 @@ These days I get paid to do both. I've been sharing my work and thoughts here si
 In my free time, I like to [watch films](https://letterboxd.com/umoru/diary/).
 The quickest way to reach me is probably on X [@theumoru](https://x.com/theumoru), but you can also shoot me an email at [hey@davidumoru.me](mailto:hey@davidumoru.me).
 
+<Scatter
+  mobile
+  width={20}
+  height={18.5}
+  pieces={[
+    { src: google2008, alt: "The Google homepage in 2008", x: 0.5, y: 0.5, w: 9, r: -6, kind: "card" },
+    { src: crtTv, alt: "A Sharp CRT TV with a built-in VCR", x: 7.5, y: 0, w: 7, r: 5 },
+    { src: cinema, alt: "An empty cinema with red seats facing the screen", x: 14, y: 0.5, w: 5.5, r: 7, kind: "card" },
+    { src: dellLatitude, alt: "A Dell Latitude laptop running Windows XP", x: 2, y: 3.5, w: 10, r: -4 },
+    { src: arduino, alt: "An Arduino Uno circuit board", x: 11, y: 5.5, w: 7.5, r: 9 },
+    { src: nigeriaFlag, alt: "Flag of Nigeria", x: 16.5, y: 6, w: 3.5, r: -10, kind: "card" },
+    { src: gearMotor, alt: "A yellow DC gear motor", x: 0, y: 9.5, w: 4.5, r: -20 },
+    { src: cambridgeCs, alt: "Cambridge IGCSE Computer Science coursebook", x: 4.5, y: 10, w: 4.5, r: -6, kind: "book" },
+    { src: basketball, alt: "A basketball sticker", x: 12, y: 10.5, w: 3.5, r: 12 },
+    { src: manchesterUnited, alt: "Manchester United crest", x: 15.5, y: 10, w: 3.5, r: 8, kind: "icon" },
+    { src: encarta, alt: "Microsoft Encarta logo", x: 8.5, y: 11.5, w: 4.5, r: -4 },
+    { src: windowsXp, alt: "Windows XP logo", x: 13, y: 14, w: 3, r: 10 },
+    { src: python, alt: "Python logo", x: 0.5, y: 14, w: 3, r: -8 },
+    { src: msPaint, alt: "Microsoft Paint icon from Windows XP", x: 9.5, y: 14.5, w: 3, r: -5, pixel: true },
+    { src: notepad, alt: "Notepad icon from Windows XP", x: 16.5, y: 13.5, w: 3, r: 6, pixel: true },
+    { src: html5, alt: "HTML5 logo", x: 5, y: 15, w: 2.8, r: 7 },
+    { src: css3, alt: "CSS3 logo", x: 17, y: 16, w: 2.8, r: -6 },
+  ]}
+/>
+
 ## The longer version
+
+<Scatter
+  side="left"
+  width={17}
+  height={11}
+  pieces={[
+    { src: arduino, alt: "An Arduino Uno circuit board", x: 1, y: 0.5, w: 11, r: -5 },
+    { src: gearMotor, alt: "A yellow DC gear motor", x: 10, y: 4, w: 6.5, r: -12 },
+  ]}
+/>
 
 I was born in the early 2000s in Nigeria, where I still live. Growing up, I had access to the internet and a computer,
 so I spent a lot of my childhood googling how different things worked and tinkering with things I could. I had a big thing for electronics then.
 When I found something interesting, I'd dig in and try to figure it out. Which is how I still learn today.
+
+<Scatter
+  width={20}
+  height={17}
+  pieces={[
+    { src: google2008, alt: "The Google homepage in 2008", x: 0, y: 0.5, w: 10.5, r: -5, kind: "card" },
+    { src: crtTv, alt: "A Sharp CRT TV with a built-in VCR", x: 9, y: 0, w: 11, r: 4 },
+    { src: dellLatitude, alt: "A Dell Latitude laptop running Windows XP", x: 0, y: 5.5, w: 14, r: -3 },
+  ]}
+/>
 
 Art came first. I grew up drawing and painting and it was something I really loved doing.
 One of my favorite shows then was <RichLink href="https://en.wikipedia.org/wiki/Art_Attack" icon={artAttack} description="A British children's television programme revolving around art, originally hosted by Neil Buchanan on CITV from 1990 to 2007.">Art Attack</RichLink>.
 I was that kid that had the front and back inside cover of his books filled with doodles and sketches. In elementary school, my brother passed down his old computer, a
 Dell Latitude running Windows XP, to me, and I discovered MS Paint. I'd lose hours to making raster art and drawing my favorite cartoon characters.
 
+<Scatter
+  side="left"
+  width={17}
+  height={15.5}
+  pieces={[
+    { src: python, alt: "Python logo", x: 0.5, y: 0.5, w: 4.5, r: -6 },
+    { src: encarta, alt: "Microsoft Encarta logo", x: 5.5, y: 0, w: 6, r: 5 },
+    { src: windowsXp, alt: "Windows XP logo", x: 12, y: 1.5, w: 4.5, r: 8 },
+    { src: msPaint, alt: "Microsoft Paint icon from Windows XP", x: 2.5, y: 5.5, w: 4, r: -4, pixel: true },
+    { src: notepad, alt: "Notepad icon from Windows XP", x: 7.5, y: 6, w: 4, r: 6, pixel: true },
+    { src: html5, alt: "HTML5 logo", x: 12, y: 7, w: 4.5, r: -5 },
+    { src: css3, alt: "CSS3 logo", x: 4.5, y: 10.5, w: 4.5, r: 4 },
+  ]}
+/>
+
 In the 7th grade, we had this "Intro to Python" class which was my first introduction to programming. It was a three-session class, I think,
 but it was enough to hook me, even though I barely understood its capabilities; I just liked what was happening.
 For my extracurricular activities in school, I was in both JETS Club, where I had the opportunity to assemble my first computer, and the Arts Club.
+
+<Scatter
+  width={12}
+  height={17}
+  pieces={[
+    { src: cambridgeCs, alt: "Cambridge IGCSE Computer Science coursebook", x: 1.5, y: 4.5, w: 9.5, r: 5, kind: "book" },
+  ]}
+/>
 
 Fast forward a few months, and we had yet another three-or-so-class on "Intro to Web Development." The class taught the very basics of HTML and CSS.
 My interest was piqued, yet again. This time, it made a lot more sense and I somewhat knew what it was capable of.
@@ -45,6 +144,38 @@ In high school, I had to take Cambridge computer science classes which deepened 
 I also picked up more advanced design tools and taught myself to use them. I also had a whole 3D modelling, video editing, motion design, and photography phase but that's a story for another time.
 When it was time to pick a college major, Computer Science felt like the obvious choice, and that's what keeps me employed.
 I've since had the opportunity to build things professionally across code and design with various people and brands across four continents, not that anyone's counting.
+
+<Margin>
+  <CdStack
+    cds={[
+      { href: "https://open.spotify.com/artist/0NIPkIjTV8mB795yEIiPYL", name: "Wallows" },
+      { href: "https://open.spotify.com/artist/2FXC3k01G6Gw61bmprjgqS", name: "Hozier" },
+      { href: "https://open.spotify.com/artist/3wcj11K77LjEY1PkEazffa", name: "Burna Boy" },
+      { href: "https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x", name: "Kanye West" },
+      { href: "https://open.spotify.com/artist/1r1uxoy19fzMxunt3ONAkG", name: "Phoebe Bridgers" },
+      { href: "https://open.spotify.com/artist/4gzpq5DPGxSnKTe4SA8HAU", name: "Coldplay" },
+      { href: "https://open.spotify.com/artist/0upXUo04k4k8bGVSkmgrSc", name: "Aṣa" },
+      { href: "https://open.spotify.com/artist/6qqNVTkY8uBg9cP3Jd7DAH", name: "Billie Eilish" },
+      { href: "https://open.spotify.com/artist/3rWZHrfrsPBxVy692yAIxF", name: "WILLOW" },
+    ]}
+  />
+</Margin>
+
+<Margin side="left">
+  <CdStack
+    side="left"
+    cds={[
+      { href: "https://open.spotify.com/artist/3qnGvpP8Yth1AqSBMqON5x", name: "Leon Bridges" },
+      { href: "https://open.spotify.com/artist/5SXEylV07TC57eanSxxg4R", name: "Stick Figure" },
+      { href: "https://open.spotify.com/artist/1cnBVQulaNSvbind6A0dVD", name: "The Cavemen." },
+      { href: "https://open.spotify.com/artist/08GQAI4eElDnROBrJRGE0X", name: "Fleetwood Mac" },
+      { href: "https://open.spotify.com/artist/6USv9qhCn6zfxlBQIYJ9qs", name: "Dominic Fike" },
+      { href: "https://open.spotify.com/artist/2sil8z5kiy4r76CRTXxBCA", name: "The Goo Goo Dolls" },
+      { href: "https://open.spotify.com/artist/3HedFe4b2Nqeg1CEzmt6ZI", name: "Marino" },
+      { href: "https://open.spotify.com/artist/33NVpKoXjItPwUJTMZIOiY", name: "David Kushner" },
+    ]}
+  />
+</Margin>
 
 ## A bit more
 

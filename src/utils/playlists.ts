@@ -1,3 +1,5 @@
+import { getSpotifyEmbed } from "./spotify";
+
 export type Playlist = {
   id: string;
   url: string;
@@ -11,19 +13,12 @@ export async function getPlaylist(entry: {
   data: { url: string; note?: string };
 }): Promise<Playlist> {
   const { url, note } = entry.data;
-  try {
-    const response = await fetch(
-      `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`,
-    );
-    const data = await response.json();
-    return {
-      id: entry.id,
-      url,
-      note,
-      title: data.title ?? entry.id,
-      cover: data.thumbnail_url,
-    };
-  } catch {
-    return { id: entry.id, url, note, title: entry.id };
-  }
+  const data = await getSpotifyEmbed(url);
+  return {
+    id: entry.id,
+    url,
+    note,
+    title: data.title ?? entry.id,
+    cover: data.thumbnail_url,
+  };
 }
