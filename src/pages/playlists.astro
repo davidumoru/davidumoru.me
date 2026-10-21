@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
+import CdCase from "../components/spotify/CdCase.astro";
 import { getPlaylist } from "../utils/playlists";
 
 const description =
@@ -22,17 +23,7 @@ const playlists = await Promise.all(
       playlists.map((playlist) => (
         <li>
           <a class="tile" href={playlist.url} target="_blank" rel="noopener">
-            <span class="cover">
-              {playlist.cover && (
-                <img
-                  src={playlist.cover}
-                  alt=""
-                  width="300"
-                  height="300"
-                  loading="lazy"
-                />
-              )}
-            </span>
+            <CdCase src={playlist.cover} />
             <span class="name">{playlist.title}</span>
             {playlist.note && <span class="note">{playlist.note}</span>}
           </a>
@@ -53,33 +44,13 @@ const playlists = await Promise.all(
   }
 
   .tile {
+    --case-gap: var(--space-xs);
+
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
     color: inherit;
     text-decoration: none;
-  }
-
-  .cover {
-    display: block;
-    aspect-ratio: 1;
-    margin-block-end: var(--space-xs);
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow:
-      0 0 0 1px var(--image-outline),
-      var(--shadow-sm);
-    transition:
-      scale var(--duration-normal) var(--ease-out),
-      box-shadow var(--duration-normal) var(--ease-out);
-  }
-
-  .cover img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
   }
 
   .name {
@@ -94,23 +65,8 @@ const playlists = await Promise.all(
     color: var(--text-subtle);
   }
 
-  .tile:focus-visible .cover {
+  .tile:focus-visible :global(.case) {
     outline: 2px solid var(--text-subtle);
     outline-offset: 2px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .tile:hover .cover {
-      scale: 1.02;
-      box-shadow:
-        0 0 0 1px var(--image-outline),
-        var(--shadow-md);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cover {
-      transition: none;
-    }
   }
 </style>
