@@ -4,6 +4,7 @@ import type { ImageMetadata } from "astro";
 
 type Piece = {
   src: ImageMetadata;
+  dark?: ImageMetadata;
   alt: string;
   x: number;
   y: number;
@@ -29,7 +30,7 @@ const { side = "right", width, height, pieces, mobile = false } = Astro.props;
   style={`--box-w: ${width}; --box-h: ${height}`}
 >
   {
-    pieces.map(({ src, alt, x, y, w, r = 0, kind = "cut", pixel }) => {
+    pieces.map(({ src, dark, alt, x, y, w, r = 0, kind = "cut", pixel }) => {
       const style = `--x: ${x}; --y: ${y}; --w: ${w}; --tilt: ${r}deg`;
       const img = pixel ? (
         <img
@@ -51,8 +52,18 @@ const { side = "right", width, height, pieces, mobile = false } = Astro.props;
         />
       );
       return (
-        <div class:list={["piece", kind]} style={style}>
+        <div class:list={["piece", kind, { themed: dark }]} style={style}>
           {img}
+          {dark && (
+            <img
+              class="img on-dark"
+              src={dark.src}
+              alt=""
+              width={dark.width}
+              height={dark.height}
+              loading="lazy"
+            />
+          )}
         </div>
       );
     })
@@ -157,8 +168,16 @@ const { side = "right", width, height, pieces, mobile = false } = Astro.props;
   }
 
   .pixel {
-    inline-size: round(nearest, 100%, 32px);
-    image-rendering: pixelated;
+    max-inline-size: 48px;
+  }
+
+  .on-dark,
+  :global(.dark) .themed .img:not(.on-dark) {
+    display: none;
+  }
+
+  :global(.dark) .themed .on-dark {
+    display: block;
   }
 
   .cut .img {

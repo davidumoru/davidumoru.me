@@ -15,8 +15,8 @@ import Scatter from "../../../components/about/Scatter.astro";
 import nigeriaFlag from "./nigeria-flag.svg";
 import cinema from "./cinema.webp";
 import manchesterUnited from "./manchester-united.webp";
-import basketball from "./basketball.webp";
 import encarta from "./encarta.svg";
+import encartaDark from "./encarta-dark.svg";
 import dellLatitude from "./dell-latitude.webp";
 import crtTv from "./crt-tv.webp";
 import arduino from "./arduino.webp";
@@ -35,13 +35,12 @@ If you landed here, it probably means you have questions either about who I am o
 ## TL;DR
 
 <Scatter
-  width={18.5}
-  height={14}
+  width={13.5}
+  height={10.5}
   pieces={[
+    { src: manchesterUnited, alt: "Manchester United crest", x: 8.8, y: 1.5, w: 4.5, r: -6, kind: "icon" },
     { src: cinema, alt: "An empty cinema with red seats facing the screen", x: 0.5, y: 0.5, w: 9, r: 4, kind: "card" },
-    { src: manchesterUnited, alt: "Manchester United crest", x: 10.5, y: 0, w: 6.5, r: -6, kind: "icon" },
-    { src: nigeriaFlag, alt: "Flag of Nigeria", x: 8, y: 8.5, w: 5.5, r: -8, kind: "card" },
-    { src: basketball, alt: "A basketball sticker", x: 13, y: 7.5, w: 5.5, r: 12 },
+    { src: nigeriaFlag, alt: "Flag of Nigeria", x: 6, y: 5.5, w: 5.5, r: -8, kind: "card" },
   ]}
 />
 
@@ -65,15 +64,14 @@ The quickest way to reach me is probably on X [@theumoru](https://x.com/theumoru
     { src: nigeriaFlag, alt: "Flag of Nigeria", x: 16.5, y: 6, w: 3.5, r: -10, kind: "card" },
     { src: gearMotor, alt: "A yellow DC gear motor", x: 0, y: 9.5, w: 4.5, r: -20 },
     { src: cambridgeCs, alt: "Cambridge IGCSE Computer Science coursebook", x: 4.5, y: 10, w: 4.5, r: -6, kind: "book" },
-    { src: basketball, alt: "A basketball sticker", x: 12, y: 10.5, w: 3.5, r: 12 },
-    { src: manchesterUnited, alt: "Manchester United crest", x: 15.5, y: 10, w: 3.5, r: 8, kind: "icon" },
-    { src: encarta, alt: "Microsoft Encarta logo", x: 8.5, y: 11.5, w: 4.5, r: -4 },
-    { src: windowsXp, alt: "Windows XP logo", x: 13, y: 14, w: 3, r: 10 },
-    { src: python, alt: "Python logo", x: 0.5, y: 14, w: 3, r: -8 },
-    { src: msPaint, alt: "Microsoft Paint icon from Windows XP", x: 9.5, y: 14.5, w: 3, r: -5, pixel: true },
-    { src: notepad, alt: "Notepad icon from Windows XP", x: 16.5, y: 13.5, w: 3, r: 6, pixel: true },
-    { src: html5, alt: "HTML5 logo", x: 5, y: 15, w: 2.8, r: 7 },
-    { src: css3, alt: "CSS3 logo", x: 17, y: 16, w: 2.8, r: -6 },
+    { src: encarta, dark: encartaDark, alt: "Microsoft Encarta logo", x: 11.3, y: 11, w: 4.2, r: -4 },
+    { src: manchesterUnited, alt: "Manchester United crest", x: 16, y: 9.8, w: 3.3, r: 8, kind: "icon" },
+    { src: windowsXp, alt: "Windows XP logo", x: 13.2, y: 14.2, w: 2.3, r: 10 },
+    { src: python, alt: "Python logo", x: 0.8, y: 14.3, w: 2.3, r: -8 },
+    { src: msPaint, alt: "Microsoft Paint icon from Windows XP", x: 9.5, y: 13.5, w: 2.4, r: -5, pixel: true },
+    { src: notepad, alt: "Notepad icon from Windows XP", x: 16.8, y: 13.8, w: 2.4, r: 6, pixel: true },
+    { src: html5, alt: "HTML5 logo", x: 5.3, y: 15.3, w: 2.2, r: 7 },
+    { src: css3, alt: "CSS3 logo", x: 17.2, y: 16.2, w: 2.2, r: -6 },
   ]}
 />
 
@@ -110,16 +108,16 @@ Dell Latitude running Windows XP, to me, and I discovered MS Paint. I'd lose hou
 
 <Scatter
   side="left"
-  width={17}
-  height={15.5}
+  width={12.5}
+  height={12}
   pieces={[
-    { src: python, alt: "Python logo", x: 0.5, y: 0.5, w: 4.5, r: -6 },
-    { src: encarta, alt: "Microsoft Encarta logo", x: 5.5, y: 0, w: 6, r: 5 },
-    { src: windowsXp, alt: "Windows XP logo", x: 12, y: 1.5, w: 4.5, r: 8 },
-    { src: msPaint, alt: "Microsoft Paint icon from Windows XP", x: 2.5, y: 5.5, w: 4, r: -4, pixel: true },
-    { src: notepad, alt: "Notepad icon from Windows XP", x: 7.5, y: 6, w: 4, r: 6, pixel: true },
-    { src: html5, alt: "HTML5 logo", x: 12, y: 7, w: 4.5, r: -5 },
-    { src: css3, alt: "CSS3 logo", x: 4.5, y: 10.5, w: 4.5, r: 4 },
+    { src: python, alt: "Python logo", x: 0.3, y: 0.3, w: 3.2, r: -6 },
+    { src: encarta, dark: encartaDark, alt: "Microsoft Encarta logo", x: 4, y: 0, w: 4.5, r: 5 },
+    { src: windowsXp, alt: "Windows XP logo", x: 9.2, y: 1, w: 3.2, r: 8 },
+    { src: msPaint, alt: "Microsoft Paint icon from Windows XP", x: 1.5, y: 4.5, w: 3, r: -4, pixel: true },
+    { src: notepad, alt: "Notepad icon from Windows XP", x: 5.4, y: 4.8, w: 3, r: 6, pixel: true },
+    { src: html5, alt: "HTML5 logo", x: 9.2, y: 5, w: 3.2, r: -5 },
+    { src: css3, alt: "CSS3 logo", x: 3.5, y: 8.2, w: 3.2, r: 4 },
   ]}
 />
 
