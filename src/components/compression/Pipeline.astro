@@ -1,0 +1,151 @@
+---
+/* Static SVG diagram of the encoder and decoder. Uses site tokens so it follows the theme. */
+const box =
+  "fill: var(--background); stroke: var(--border-strong); stroke-width: 1;";
+const hot =
+  "fill: var(--primary-subtle); stroke: var(--primary); stroke-width: 1;";
+const text =
+  "fill: var(--text); font-family: var(--font-inter), system-ui, sans-serif; font-size: 13px;";
+const small =
+  "fill: var(--text-subtle); font-family: var(--font-geist-mono), monospace; font-size: 11px;";
+const label =
+  "fill: var(--text-subtle); font-family: var(--font-geist-mono), monospace; font-size: 11px; letter-spacing: 0.04em;";
+const arrow =
+  "stroke: var(--text-subtle); stroke-width: 1.3; fill: none; marker-end: url(#pipe-arrow);";
+
+const W = 190;
+const H = 60;
+const cols = [20, 246, 472, 698];
+const rows = { enc: 44, mid: 150, dec: 272 };
+
+type Row = keyof typeof rows;
+type Node = {
+  col: number;
+  row: Row;
+  title: string;
+  sub: string;
+  style?: string;
+};
+const nodes: Node[] = [
+  {
+    col: 0,
+    row: "enc",
+    title: "1 minute of video",
+    sub: "37.5 MB, 1200 frames",
+  },
+  { col: 1, row: "enc", title: "run SegNet", sub: "600 class maps" },
+  { col: 2, row: "enc", title: "edit maps", sub: "cheaper bits, same judge" },
+  { col: 3, row: "enc", title: "entropy code", sub: "learned context model" },
+  { col: 1, row: "mid", title: "train renderer", sub: "map to RGB, 31 KB" },
+  {
+    col: 2,
+    row: "mid",
+    title: "fit pose carrier",
+    sub: "16 patterns, 600×16 ints",
+  },
+  { col: 3, row: "mid", title: "archive.zip", sub: "about 320 KB", style: hot },
+  { col: 3, row: "dec", title: "decode maps", sub: "6 passes per frame" },
+  { col: 2, row: "dec", title: "render + carrier", sub: "exact integer maths" },
+  {
+    col: 1,
+    row: "dec",
+    title: "1200 full-size frames",
+    sub: "exact-grid upsample",
+  },
+  { col: 0, row: "dec", title: "SegNet + PoseNet", sub: "the two judges" },
+];
+const x = (c: number) => cols[c];
+const y = (r: Row) => rows[r];
+const cx = (c: number) => cols[c] + W / 2;
+const cy = (r: Row) => rows[r] + H / 2;
+const right = (a: number, b: number, r: Row) =>
+  `M${x(a) + W} ${cy(r)} L${x(b) - 2} ${cy(r)}`;
+const left = (a: number, b: number, r: Row) =>
+  `M${x(a)} ${cy(r)} L${x(b) + W + 2} ${cy(r)}`;
+const down = (c: number, a: Row, b: Row) =>
+  `M${cx(c)} ${y(a) + H} L${cx(c)} ${y(b) - 2}`;
+const arrows = [
+  right(0, 1, "enc"),
+  right(1, 2, "enc"),
+  right(2, 3, "enc"),
+  down(1, "enc", "mid"),
+  right(1, 2, "mid"),
+  right(2, 3, "mid"),
+  down(3, "enc", "mid"),
+  down(3, "mid", "dec"),
+  left(3, 2, "dec"),
+  left(2, 1, "dec"),
+  left(1, 0, "dec"),
+];
+---
+
+<figure class="pipeline">
+  <svg viewBox="0 0 908 352" role="img" aria-labelledby="pipeline-title">
+    <title id="pipeline-title">
+      Encoder: video to class maps, edited maps, entropy coding, plus a trained
+      renderer and pose carrier, all packed into one archive. Decoder: decode
+      maps, render frames, upsample, hand to the two judges.
+    </title>
+    <defs>
+      <marker
+        id="pipe-arrow"
+        markerWidth="8"
+        markerHeight="8"
+        refX="7"
+        refY="4"
+        orient="auto"
+      >
+        <path d="M0,0 L8,4 L0,8 z" style="fill: var(--text-subtle);"></path>
+      </marker>
+    </defs>
+
+    <text x={cols[0]} y={rows.enc - 14} style={label}>
+      ENCODER · my laptop, hours
+    </text>
+    <text x={cols[0]} y={rows.dec - 14} style={label}>
+      DECODER · the grader, minutes
+    </text>
+
+    {arrows.map((d) => <path d={d} style={arrow} />)}
+
+    {
+      nodes.map((n) => (
+        <g>
+          <rect
+            x={x(n.col)}
+            y={y(n.row)}
+            width={W}
+            height={H}
+            rx="10"
+            style={n.style ?? box}
+          />
+          <text x={x(n.col) + 14} y={y(n.row) + 25} style={text}>
+            {n.title}
+          </text>
+          <text x={x(n.col) + 14} y={y(n.row) + 45} style={small}>
+            {n.sub}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption>
+    The encoder can take as long as it wants on my laptop. Only the decoder runs
+    on the grader, with a 30 minute limit.
+  </figcaption>
+</figure>
+
+<style>
+  .pipeline {
+    position: relative;
+    inset-inline-start: 50%;
+    inline-size: min(58rem, 100vw - 2 * var(--space-lg));
+    margin-block: var(--space-xl);
+    transform: translateX(-50%);
+  }
+  .pipeline svg {
+    inline-size: 100%;
+    block-size: auto;
+    display: block;
+  }
+</style>

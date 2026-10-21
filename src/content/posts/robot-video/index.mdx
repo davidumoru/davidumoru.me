@@ -1,0 +1,452 @@
+---
+title: A video only robots can watch
+description: Shrinking a minute of driving a hundredfold when the only viewers are two neural networks. A gentle start, then the whole build, bugs included.
+date: 2026-10-13
+status: archive
+---
+
+import Figure from "../../../components/ui/Figure.astro";
+import Pipeline from "../../../components/compression/Pipeline.astro";
+import ScoreBars from "../../../components/compression/ScoreBars.tsx";
+import ScoreCalculator from "../../../components/compression/ScoreCalculator.tsx";
+import ExactGrid from "../../../components/compression/ExactGrid.tsx";
+import DecodeStages from "../../../components/compression/DecodeStages.tsx";
+import CompareSlider from "../../../components/compression/CompareSlider.tsx";
+import BarChart from "../../../components/compression/BarChart.tsx";
+import PixelPainter from "../../../components/compression/PixelPainter.tsx";
+import ColorSteps from "../../../components/compression/ColorSteps.tsx";
+import FrameChange from "../../../components/compression/FrameChange.tsx";
+import TimelineChart from "../../../components/compression/TimelineChart.tsx";
+import LabelLayers from "../../../components/compression/LabelLayers.tsx";
+import BitsFromProbability from "../../../components/compression/BitsFromProbability.tsx";
+import PoseTrace from "../../../components/compression/PoseTrace.tsx";
+import LeaderboardStrip from "../../../components/compression/LeaderboardStrip.tsx";
+
+import series from "./series.json";
+import original from "./frame-original.jpg";
+import mapImg from "./frame-map.png";
+import rendered from "./frame-rendered.jpg";
+import segOnRender from "./frame-segnet-on-render.png";
+import errors from "./frame-errors.png";
+import carrierImg from "./frame-carrier.png";
+import basis from "./carrier-basis.png";
+import pair from "./pair-original.jpg";
+import gridCrop from "./exact-grid-crop.png";
+import montage from "./montage.jpg";
+import poster from "./video-poster.jpg";
+import video from "./video.mp4";
+
+comma.ai runs a [leaderboard](https://comma.ai/leaderboard) of challenges built from problems they hit while building openpilot. Most of them need a specific car or one of their devices. I have neither. The one that only needs a laptop is the [video compression challenge](https://github.com/commaai/comma_video_compression_challenge), so I spent a day on it for fun.
+
+This post starts from nothing and builds up. The first half is for anyone. The second half is the build, including the two bugs that ate an evening. Skip ahead if you already know what a codec is.
+
+## Pixels
+
+Zoom into any photo far enough and it turns into little squares, one colour each. Those are pixels. A computer stores each one as three numbers, red, green and blue, from 0 to 255. A photo is a very long list of numbers.
+
+A video is a stack of photos shown fast enough that your eyes blend them. The clip I worked with shows 20 photos a second. One minute is 1,200 photos of 1164 by 874 pixels. Written out plainly that is three and a half billion numbers, 37.5 MB. Nobody wants to send that. So we cheat, three ways.
+
+## Cheat one: repeats
+
+Big parts of any picture are the same colour. If a row is "blue, blue, blue, blue, blue", you write "blue, five times". Paint on this and watch the counter.
+
+<PixelPainter client:visible />
+
+That is a zip file. Find the repeats, write them once, lose nothing. Real photos are messy, though. A sky has a thousand slightly different blues, so there are few exact repeats and lossless compression only gets you about half.
+
+## Cheat two: blur
+
+Here is the frame I worked with, a night drive on a highway.
+
+<Figure
+  src={original}
+  alt="A dark highway at night with lane lines and distant tail lights"
+>
+  One frame of the clip.
+</Figure>
+
+Your eyes are bad at telling apart nearly identical colours. Slide down and see how far you get before it looks wrong.
+
+<ColorSteps
+  client:visible
+  src={original.src}
+  alt="The same highway frame with fewer colour shades"
+/>
+
+With fewer shades, more pixels share a colour, and cheat one works again. The picture is a little different and you didn't notice. That is lossy compression. Every JPEG and every streamed video does it.
+
+## Cheat three: reuse
+
+Two frames are a twentieth of a second apart. Almost nothing moves.
+
+<Figure
+  src={pair}
+  alt="Two consecutive frames of the highway, almost identical"
+>
+  Frame one and frame two.
+</Figure>
+
+So instead of sending frame two, send "same as frame one, except these bits". This view shows only what changed.
+
+<FrameChange
+  client:visible
+  src={pair.src}
+  alt="Only the pixels that changed between the two frames, everything else blacked out"
+/>
+
+Those three cheats are what every video player on earth does. Together they get this clip to about 2 MB.
+
+## The twist
+
+Now the strange part. In comma's challenge the viewer is not a person. It is two programs of the kind that run inside a self-driving car.
+
+The first is a SegNet. It labels every pixel of a frame as one of five classes. The second is a PoseNet. It looks at two consecutive frames and estimates how the car moved. Your score compares what the two programs say about your reconstruction with what they say about the original:
+
+```text
+score = 100 × segnet_mismatch + √(10 × posenet_error) + 25 × archive_size / original_size
+```
+
+Lower is better. The ffmpeg baseline they ship scores 4.39. The leaderboard top is 0.136. Here is everyone, with me on it.
+
+<LeaderboardStrip client:visible scores={series.leaderboard} mine={0.371} />
+
+The formula decides everything. One extra megabyte costs 0.67 points. One percent of mismatched pixels costs a full point. So the top entries are not video codecs. They are tiny generators that produce whatever the two judges need to see. Drag the sliders.
+
+<ScoreCalculator client:visible />
+
+If the judges can't tell the difference, nobody cares what it looks like. Smaller is better. That is the whole rule.
+
+## The judge's eyes
+
+This was the first thing I checked and it shaped the design. The evaluator loads your frames at full size, then resizes them to 512 by 384 with bilinear interpolation before either network sees them. SegNet only looks at the second frame of each pair. So the real channel is 512 by 384, and for half the frames only PoseNet is watching.
+
+It gets better. The resize factor is 1164 / 512 = 2.27. Each output pixel averages just two input pixels per axis, and because the step is bigger than two, no two output pixels share an input. The pixels in between are never read.
+
+<ExactGrid client:visible />
+
+So I decide the 512 by 384 image, write it into the pinned positions of a full size frame, fill the gaps with anything, and the judge's resize returns my image exactly. I verified it with a random image and got an error of zero.
+
+<Figure
+  src={gridCrop}
+  alt="A 20 by 20 crop of the full size frame. Pixels with a red outline are never read by the judge's resize; the others are pinned to the small image."
+>
+  Red outlined pixels are free. The pinned ones come in pairs, two per judge
+  pixel.
+</Figure>
+
+Everyone at the top uses this. It turns a resampling filter into a bit exact channel.
+
+## Labels
+
+If the judge only cares which class each pixel is, send the classes. Run SegNet on the original, keep its answer, throw the pixels away. Here it is on the real frame; hover a label.
+
+<LabelLayers
+  client:visible
+  photo={original.src}
+  map={mapImg.src}
+  alt="The night highway with its five class labels painted over it"
+/>
+
+The class names are my reading of the pictures; the challenge doesn't document them. The hood is a quarter of every frame and never changes. Lane lines are 0.6% of pixels and most of the trouble.
+
+Then the decoder needs a way to turn a label map back into an image the judge labels the same way. Across the minute it looks like this.
+
+<Figure
+  src={montage}
+  alt="Three rows of six frames each: the original night driving frames, their five-class label maps, and the images my renderer produces from those maps."
+>
+  Top: original frames. Middle: class maps. Bottom: what my renderer draws from
+  the maps. Green sky, blue road. SegNet does not mind.
+</Figure>
+
+Here is the whole pipeline. Three pieces get learned and shipped in the archive: a model that predicts the maps so they entropy code well, a renderer that draws an image from a map, and a "carrier" that makes the first frame of each pair so PoseNet reports the right motion.
+
+<Pipeline />
+
+From here on it gets technical. Every hard idea is followed by a sentence that starts with "In plain terms", so you can follow the story without the jargon.
+
+## The maps
+
+Six hundred maps of 512 by 384 with five classes is 118 million symbols, 23 MB stored naively. Compressing them is where the bytes go, so I measured first. For every pixel, look at some neighbours the decoder already knows, count how often each class follows each neighbourhood, and sum the code lengths. Twelve seconds per estimate.
+
+In plain terms: a label map is mostly big flat regions, so it should squash well. The trick is guessing each pixel's label from the ones around it. The better the guess, the fewer bits it costs to send.
+
+<BarChart
+  client:visible
+  unit="KB"
+  log
+  bars={[
+    { label: "no context", value: 23276 },
+    { label: "pixel to the left and above", value: 264 },
+    { label: "left, above, both diagonals", value: 232.7 },
+    { label: "same pixel in the previous frame", value: 1046.8 },
+    { label: "left, above, previous frame", value: 213.3 },
+    { label: "four neighbours + previous pixel", value: 190.9 },
+    {
+      label: "four neighbours + five previous pixels",
+      value: 158.5,
+      highlight: true,
+    },
+  ]}
+/>
+
+Spatial neighbours matter more than the previous frame. A boundary is cheap when you know where it was on the row above, and expensive when you only know where it was a tenth of a second ago.
+
+Using the pixel to the left means decoding one pixel at a time, 118 million steps in a row. The top entries do that in C and their decoder takes 16 minutes on a GPU. I wanted a plain CPU decode inside the 30 minute limit, so I decode in stages where every pixel of a stage is predicted at once.
+
+In plain terms: guessing one pixel at a time gives the best guesses but is slow. Guessing many at once is fast, but each guess knows less.
+
+<BarChart
+  client:visible
+  unit="KB"
+  bars={[
+    { label: "one pixel at a time", value: 158.5, highlight: true },
+    { label: "row by row, no left neighbour", value: 351.8 },
+    { label: "rows in two passes", value: 213.4 },
+    {
+      label: "2×2 checkerboard, 4 stages",
+      value: 289.8,
+      detail: "the first stage alone costs 192 KB",
+    },
+    { label: "4×4 hierarchy, 6 stages", value: 189.6 },
+  ]}
+/>
+
+The hierarchy lands within 20% of sequential while staying fully parallel.
+
+<DecodeStages client:visible />
+
+The context model is a four layer convolutional network, 32 channels wide, with a dilated middle layer. It sees the two previous maps, the partly decoded current map, and which stage it is on, and outputs five logits per pixel. Those become a probability table for a range coder, which charges by confidence.
+
+In plain terms: a small neural network looks at the previous frames and the pixels already known, and says how sure it is about each of the five labels for every pixel. Sure guesses cost almost nothing to send.
+
+<BitsFromProbability client:visible />
+
+Trained on this one clip and then retrained on the edited maps from later in the post, it encodes the 600 maps in 224 KB. The weights add 18 KB. Here is where the bytes land across the minute, next to how much SegNet disagrees on each frame.
+
+<TimelineChart
+  client:visible
+  bytes={series.bytesPerFrame}
+  dis={series.disPerFrame}
+/>
+
+I trained the same network without any quantisation as a control and it reached the same size, so the limit is the architecture, not the integer weights. The leaderboard lineage gets to 110 KB with a stronger predictor and correctors that adapt during decoding.
+
+In plain terms: rounding the network's numbers to whole numbers did not make it any worse.
+
+## Bit exact
+
+Arithmetic coding has a brutal requirement. The decoder must compute exactly the same probabilities as the encoder for all 118 million symbols. One probability off in the last decimal and everything after it decodes as garbage. My encoder runs on an Apple GPU. The grader is an Nvidia T4 or an Ubuntu CPU. Float convolutions do not agree across those.
+
+In plain terms: the decoder has to make exactly the same guesses as the encoder, down to the last decimal, or the whole file turns into noise. Different computers do decimal maths slightly differently.
+
+The fix is to keep float32 but make every value an integer. Weights round to integers between -127 and 127. Activations clamp to 0 to 255. Inputs are one-hot. A 3 by 3 convolution over 32 channels sums 288 products of integers below 128 and 256, which stays under 2^24, and below that float32 represents every integer exactly. Addition is then exact in any order, on any hardware, as long as nothing uses TF32 or a Winograd transform. I disable both and build the convolution from an unfold and a matrix multiply.
+
+In plain terms: whole numbers are safe. Every computer adds whole numbers the same way, as long as they stay small enough. So I built the network so it only ever adds whole numbers.
+
+I tested the GPU path against pure int64 NumPy. Maximum difference: zero. The decoder round trips the full stream on CPU in about five minutes.
+
+## The painter
+
+The renderer turns a map back into an image. It is shared across all 600 frames, so it has to be small. How small can it be and still make SegNet reproduce the map?
+
+In plain terms: the renderer is a tiny paint-by-numbers program. It takes the label map and paints a picture that makes the judge say the same labels.
+
+<BarChart
+  client:visible
+  unit="% of pixels disagree"
+  format="fixed3"
+  bars={[
+    { label: "five flat colours, 15 parameters", value: 0.8025 },
+    { label: "two conv layers, 1.2k parameters", value: 0.2845 },
+    { label: "three layers, 5.8k parameters", value: 0.2223 },
+    { label: "four dilated layers, 30k parameters", value: 0.2451 },
+    { label: "small U-Net, 58k, boundary-weighted loss", value: 0.1601 },
+    {
+      label: "same, retrained on corrected targets",
+      value: 0.1516,
+      highlight: true,
+    },
+  ]}
+/>
+
+Flat colours give 0.8% disagreement, a score term of 0.8 by itself. A small U-Net with a loss that upweights pixels near boundaries gets to 0.15%. The leaders sit at 0.012%.
+
+In plain terms: a bigger painter helps, up to a point. Paying extra attention to the edges between regions helps the most.
+
+<CompareSlider
+  client:visible
+  before={original.src}
+  after={rendered.src}
+  beforeLabel="original frame"
+  afterLabel="rendered from the map"
+  alt="A night highway frame on the left, and the renderer's abstract version on the right"
+/>
+
+The rendered image is not trying to look like a road. It is trying to make one network answer one question one way. Here is where the 0.15% actually sits.
+
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-md);">
+  <Figure src={segOnRender} alt="What SegNet labels on the rendered frame">
+    SegNet's labels for the rendered frame
+  </Figure>
+  <Figure
+    src={errors}
+    alt="The rendered frame in grey with every disagreeing pixel in red"
+  >
+    Every disagreeing pixel, in red
+  </Figure>
+</div>
+
+95% of the errors sit directly on a class boundary, mostly between road and lane lines. Lane lines are one or two pixels wide. The network draws them, SegNet finds them, and the edge lands one pixel off. On a thin line one pixel off is the whole line. That is why the top entries edit the maps instead of growing the renderer.
+
+## The carrier
+
+SegNet only grades the second frame of each pair. The first frame is free to be anything, as long as PoseNet, given it and my rendered second frame, outputs the same six numbers it output for the real pair. Here are those six numbers across the minute.
+
+In plain terms: the motion judge needs two frames. The first one is never graded for labels, so I can send any picture at all that makes the judge report the right speed.
+
+<PoseTrace client:visible pose={series.pose} />
+
+The leaders use what they call a carrier: a flat grey image plus a weighted sum of twelve small learned patterns, with twelve integer weights per pair. I copied the idea with sixteen patterns of 24 by 32 pixels, upsampled with exact dyadic weights, and 600 by 16 integer coefficients.
+
+In plain terms: the first frame is grey plus sixteen blurry stickers, and for each pair I only send how hard to press each sticker.
+
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-md);">
+  <Figure
+    src={carrierImg}
+    alt="A noisy grey image with blurry coloured blobs, the carrier frame for one pair"
+  >
+    The first frame of a pair
+  </Figure>
+  <Figure src={basis} alt="A grid of sixteen blurry coloured patterns">
+    The sixteen learned patterns
+  </Figure>
+</div>
+
+PoseNet looks at that texture and the rendered frame and reports highway speed. Getting there took the afternoon. My first version plateaued at an error of 2 × 10^-3; the leaders have 4 × 10^-6. A per-pair Gauss-Newton polish did nothing, which made no sense until I looked at the Jacobian. Its singular values were 0.029, then 0.00004, then smaller. One live direction and five dead ones.
+
+In plain terms: I checked how much each of the six outputs moves when I nudge the stickers. Only one of them moved. The other five were stuck.
+
+The trace above explains why. The first output swings by more than one unit; the others move by hundredths. A plain squared-error loss spent everything on the first output and learned patterns that only move it. No polish can fix a basis that cannot reach five of the six outputs.
+
+<BarChart
+  client:visible
+  log
+  format="exp"
+  bars={[
+    { label: "12 patterns, plain MSE", value: 2.1e-3 },
+    { label: "same, plus per-pair Adam polish", value: 9.0e-4 },
+    { label: "warp the rendered frame, 6 params per pair", value: 6.3e-2 },
+    { label: "warp plus 12 patterns", value: 7.2e-4 },
+    { label: "16 patterns, loss whitened per output", value: 1.12e-3 },
+    {
+      label: "16 patterns, whitened then plain, LM polish",
+      value: 1.68e-4,
+      highlight: true,
+    },
+  ]}
+/>
+
+Dividing each output's error by its own spread for the first half of training forces the patterns to cover all six directions. Switching back to the plain loss gets the big output precise again. A Levenberg-Marquardt pass over each pair's integer coefficients brings it to 1.7 × 10^-4. Twelve times better than where I started, forty times off the leaders.
+
+In plain terms: during training I made the five small outputs count as much as the big one, so the stickers learned to move all six. Then I fine-tuned each pair's sticker strengths with a precise solver.
+
+One detour worth noting. The renderer already draws a scene with lane lines, so I tried making the first frame by zooming the rendered second frame out a little around the vanishing point, as if the camera were one frame earlier. One global zoom of 0.9 put PoseNet's forward output within one unit of the truth on every test pair. Fitting six affine numbers per pair got to 0.014 on a small set but averaged 0.063 across all 600; some pairs would not fit. Adding patterns on top didn't beat patterns alone, so I dropped it.
+
+In plain terms: I also tried faking the camera moving forward by zooming the painted frame. It nearly worked, then didn't.
+
+## Editing
+
+SegNet mismatches sit on boundaries, and boundaries are also where the bits go. If a lane line is drawn one pixel off, moving it one pixel in the map fixes the judge. If a noisy boundary costs bits and SegNet would give the same answer with a smoother one, smoothing saves bytes. The transmitted map does not have to equal the real map. It has to make the judge produce the real map.
+
+My first attempt relaxed each map to soft probabilities and ran gradient descent. It diverged; Adam nudged every pixel, which is exactly wrong for a map where almost every pixel is already right. What worked is a greedy search. For every pixel where SegNet disagrees, any neighbour whose class matches the wrong answer becomes a candidate to flip to the right one. Rank candidates by SegNet's gradient, apply the top 256, render, keep only edits whose 7 by 7 neighbourhood lost errors, then price the frame exactly: SegNet on the new render, the context model on the new map and on the next frame, accept only if the score went down. Eight rounds a frame, 35 minutes for the clip.
+
+In plain terms: wherever the judge gets a pixel wrong, nudge the label of a neighbouring pixel, keep the nudges that fix it, and keep the frame only if the total score got better.
+
+It cut disagreement from 0.152% to 0.115% and, after retraining the context model, the stream came out at 224 KB against 189 KB for untouched maps. Net gain about 0.014 points. Small, but the right sign.
+
+## The bug
+
+Everything assembled: context model, U-Net renderer, carrier, edited maps, one range coded stream, a 320 KB zip. I ran the official evaluator.
+
+```text
+Average PoseNet Distortion: 138.79161072
+Average SegNet Distortion:  0.01611335
+Final score: 39.08
+```
+
+Thirty-nine. Worse than sending nothing.
+
+The PoseNet number was easy. 138 is what you get when both frames are identical. I'd added a second carrier mode late in the day where the first frame is a warp of the second, and the decoder's "no warp" default was the identity warp. One sentinel value, fixed in a minute.
+
+The SegNet number was not easy. 1.6% disagreement, when my own check on the same decoded frames said 0.12%. I ran the evaluator's exact code next to mine and compared the ground truth maps. They disagreed on 1.2% of pixels. The cached ground truth was wrong. My cache script resized a batch of frame pairs as one tensor and handed SegNet a slice of it, `j[:, 1]`, which is not contiguous in memory. On Apple's GPU backend, convolution on that strided view silently returns slightly wrong numbers. No error, no warning, 1.2% of labels flipped along every boundary. Every piece had been trained against a target that was off by exactly the amount the judge then charged.
+
+In plain terms: my answer key was computed with a subtle bug in Apple's GPU software, so it was 1.2% wrong, and I had trained everything to match the wrong key.
+
+One `.contiguous()` fixed it. I verified the new maps against a CPU run and rebuilt everything on the corrected targets. The result scored 0.37, and this time every piece measured on my laptop matched the evaluator to the last digit.
+
+<video
+  controls
+  preload="metadata"
+  playsInline
+  poster={poster.src}
+  style="width: 100%; margin-block: var(--space-xl); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--image-outline);"
+>
+  <source src={video} type="video/mp4" />
+</video>
+
+Left: the original. Middle: the class maps. Right: the reconstruction the judges see. It plays at 10 frames per second because only the second frame of each pair is rendered from a map.
+
+## Results
+
+<ScoreBars
+  client:visible
+  entries={[
+    { name: "ffmpeg baseline (2.2 MB)", seg: 0.947, pose: 1.95, rate: 1.495 },
+    {
+      name: "mine, first scored archive (320 KB)",
+      seg: 1.611,
+      pose: 0.288,
+      rate: 0.213,
+      note: "the cache bug",
+    },
+    {
+      name: "mine, rebuilt (323 KB)",
+      seg: 0.115,
+      pose: 0.041,
+      rate: 0.215,
+      note: "official evaluator, 0.371",
+    },
+    {
+      name: "leaderboard #1 (177 KB)",
+      seg: 0.0124,
+      pose: 0.00603,
+      rate: 0.1179,
+    },
+  ]}
+  max={4.5}
+/>
+
+0.371 would sit 44th of 71. Not a strong result. A complete, verified, bit exact pipeline built from scratch in a day, which I'm happy with. The gaps to the leader, by size:
+
+1. Renderer. 0.115% versus 0.012% disagreement, about 0.1 points.
+2. Map stream. 224 KB versus 110 KB, about 0.08 points.
+3. Carrier. 1.7 × 10^-4 versus 4 × 10^-6, about 0.035 points, plus 49 KB that should be 15.
+
+Things I would not have guessed going in:
+
+- Decode order is a bigger lever than model size for the map coder. The naive checkerboard cost 100 KB more than a slightly smarter order with the same network.
+- Quantising the context model to integers cost nothing, and bit exactness came free once the integer trick was in place.
+- The pose carrier is an optimisation problem disguised as a modelling problem. The basis was fine. The loss was wrong.
+- Three training jobs on a 24 GB laptop will swap, and everything slows down ten times.
+- Check your ground truth on a second device.
+
+## Why not first
+
+Mostly not the hardware. The top entry is the sixth generation of one lineage; six people spent weeks each stacking small gains on the same code, and I spent a day. Then there are choices I made for speed: a parallel decode so the thing runs on a CPU in five minutes, where theirs is sequential, 16 minutes on a GPU, and 40% smaller; a renderer a third the width of theirs; a carrier I started polishing properly in the last two hours. The laptop cost a little, since each training run took 20 to 60 minutes and only one fit at a time. On a proper GPU box I'd have run ten times the experiments and landed near 0.2, not 0.13. Nothing in the winning entry needs hardware I don't have. It needs a few hundred more iterations.
+
+## Credits
+
+I directed this and made the calls, but most of the code was written by Claude Code, Anthropic's agent, working in my terminal over about twelve hours. It read the leaderboard entries, proposed the approach, wrote the pipeline, ran the experiments, and found both bugs. I'm not submitting to the leaderboard; the challenge asks that contributors write most of their own code, and the point of their leaderboard is hiring. The point of this post was to understand how the top entries work, and now I do.
+
+Everything lives in the `work/` folder of my fork, with the decoder in `submissions/semantic_lite/`. If you want to try the challenge, start by reading `evaluate.py`. Everything above follows from the three lines where the frames get resized.
