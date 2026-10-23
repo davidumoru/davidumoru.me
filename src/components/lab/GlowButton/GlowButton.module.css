@@ -1,0 +1,92 @@
+.root {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+}
+
+.button {
+  --angle: 200deg;
+  --energy: 0;
+  --glow: 0.5;
+  --ring: conic-gradient(
+    from var(--angle),
+    #ea4335,
+    #f6a313 14%,
+    color-mix(in oklch, #f6a313 30%, transparent) 26%,
+    #34a853 42%,
+    #1fa38c 54%,
+    #4285f4 68%,
+    color-mix(in oklch, #4285f4 30%, transparent) 82%,
+    #ea4335
+  );
+
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+
+.button:active {
+  scale: 0.96;
+}
+
+.label {
+  position: relative;
+  display: block;
+  padding: 0.875rem 1.75rem;
+  border-radius: inherit;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heading);
+  transition: background var(--duration-normal) var(--ease-out);
+}
+
+.button:hover .label,
+.button:focus-visible .label {
+  background: color-mix(in oklch, var(--surface), var(--text) 4%);
+}
+
+.ring,
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ring);
+  pointer-events: none;
+}
+
+.ring {
+  padding: 1px;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: calc(0.55 + var(--energy) * 0.45);
+}
+
+.glow {
+  filter: blur(12px);
+  opacity: calc(var(--energy) * var(--glow));
+}
+
+:global(.dark) .button {
+  --glow: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    transition: opacity var(--duration-normal) var(--ease-out);
+  }
+
+  .button:hover .ring,
+  .button:focus-visible .ring {
+    opacity: 1;
+  }
+}
