@@ -43,7 +43,7 @@ const { Content, headings } = await render(project);
   coverTransitionName={`work-cover-${project.id}`}
   type="article"
 >
-  <Toc slot="toc" headings={headings} backHref="/work" backLabel="Work" />
+  <Toc slot="toc" headings={headings} />
   <Content />
   <Pager prev={prev} next={next} />
 </ProseLayout>

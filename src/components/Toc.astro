@@ -1,24 +1,16 @@
 ---
-import { Icon } from "./ui/Icon/Icon.tsx";
-
 interface Props {
   headings: { depth: number; slug: string; text: string }[];
-  backHref?: string;
-  backLabel?: string;
 }
 
-const { headings, backHref = "/posts", backLabel = "Posts" } = Astro.props;
+const { headings } = Astro.props;
 const items = headings.filter((h) => h.depth === 2);
 const show = items.length >= 2;
 ---
 
-<nav class="toc" aria-label="Table of contents">
-  <a class="back" href={backHref}>
-    <Icon name="arrowDownLeft" variant="regular" size={16} />
-    {backLabel}
-  </a>
-  {
-    show && (
+{
+  show && (
+    <nav class="toc" aria-label="Table of contents">
       <ul>
         {items.map((h) => (
           <li class:list={[`depth-${h.depth}`]}>
@@ -28,9 +20,9 @@ const show = items.length >= 2;
           </li>
         ))}
       </ul>
-    )
-  }
-</nav>
+    </nav>
+  )
+}
 
 <style>
   .toc {
@@ -41,23 +33,13 @@ const show = items.length >= 2;
     .toc {
       display: block;
       position: fixed;
-      inset-block-start: var(--space-5xl);
-      inset-inline-start: calc(var(--space-3xl) + var(--space-md));
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      inset-inline-start: calc(var(--space-lg) + 1.875rem + var(--space-sm));
       inline-size: 12rem;
       max-block-size: calc(100dvh - 2 * var(--space-5xl));
       overflow-y: auto;
     }
-  }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    margin-block-end: var(--space-2xl);
-    font-size: var(--fs-sm);
-    color: var(--text-subtle);
-    text-decoration: none;
-    transition: color var(--duration-fast) var(--ease-out);
   }
 
   ul {
@@ -86,9 +68,6 @@ const show = items.length >= 2;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .back:hover {
-      color: var(--text);
-    }
     a[data-toc-link]:hover,
     a[data-toc-link][data-active="true"] {
       color: var(--text);
