@@ -3,20 +3,46 @@ interface Props {
   headings: { depth: number; slug: string; text: string }[];
 }
 
+type Heading = Props["headings"][number];
+
 const { headings } = Astro.props;
-const items = headings.filter((h) => h.depth === 2);
-const show = items.length >= 2;
+
+const groups: (Heading & { children: Heading[] })[] = [];
+for (const h of headings) {
+  if (h.depth === 2) groups.push({ ...h, children: [] });
+  else if (h.depth === 3) groups.at(-1)?.children.push(h);
+}
+
+const show = groups.length >= 2;
 ---
 
 {
   show && (
     <nav class="toc" aria-label="Table of contents">
       <ul>
-        {items.map((h) => (
-          <li class:list={[`depth-${h.depth}`]}>
-            <a href={`#${h.slug}`} data-toc-link={h.slug}>
-              {h.text}
+        {groups.map((group) => (
+          <li>
+            <a href={`#${group.slug}`} data-toc-link={group.slug}>
+              {group.text}
             </a>
+            {group.children.length > 0 && (
+              <div class="sub" data-toc-group={group.slug}>
+                <ul>
+                  <li class="indicator" aria-hidden="true" />
+                  {group.children.map((h) => (
+                    <li>
+                      <a
+                        href={`#${h.slug}`}
+                        data-toc-link={h.slug}
+                        data-toc-parent={group.slug}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -51,8 +77,50 @@ const show = items.length >= 2;
     gap: 0.75rem;
   }
 
-  .depth-3 a {
+  .sub {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-normal) var(--ease-out);
+  }
+
+  .sub[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  .sub > ul {
+    position: relative;
+    min-block-size: 0;
+    overflow: hidden;
     padding-inline-start: var(--space-md);
+    box-shadow: inset 1px 0 var(--border);
+    opacity: 0;
+    transition:
+      margin-block var(--duration-normal) var(--ease-out),
+      opacity var(--duration-normal) var(--ease-out);
+  }
+
+  .sub[data-open] > ul {
+    margin-block: 0.75rem 0.25rem;
+    opacity: 1;
+  }
+
+  .indicator {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1.5px;
+    block-size: var(--h, 0);
+    translate: 0 var(--y, 0);
+    background: var(--text);
+    opacity: 0;
+    transition:
+      translate var(--duration-normal) var(--ease-out),
+      block-size var(--duration-normal) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .indicator[data-visible] {
+    opacity: 1;
   }
 
   a[data-toc-link] {
@@ -67,43 +135,98 @@ const show = items.length >= 2;
     white-space: nowrap;
   }
 
+  a[data-toc-link][data-active] {
+    color: var(--text);
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    a[data-toc-link]:hover,
-    a[data-toc-link][data-active="true"] {
+    a[data-toc-link]:hover {
       color: var(--text);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sub,
+    .sub > ul,
+    .indicator {
+      transition: none;
     }
   }
 </style>
 
 <script>
+  let cleanup: (() => void) | undefined;
+
   function setupToc() {
+    cleanup?.();
+
     const links = Array.from(
       document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
     );
     if (!links.length) return;
 
-    const byId = new Map(
-      links.map((l) => [l.getAttribute("data-toc-link") ?? "", l]),
-    );
-    const headings = links
-      .map((l) =>
-        document.getElementById(l.getAttribute("data-toc-link") ?? ""),
-      )
-      .filter((el): el is HTMLElement => Boolean(el));
+    const entries = links
+      .map((link) => ({
+        link,
+        heading: document.getElementById(link.dataset.tocLink ?? ""),
+      }))
+      .filter(
+        (e): e is { link: HTMLAnchorElement; heading: HTMLElement } =>
+          Boolean(e.heading),
+      );
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            links.forEach((l) => l.removeAttribute("data-active"));
-            byId.get(entry.target.id)?.setAttribute("data-active", "true");
-          }
+    const groups = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-toc-group]"),
+    );
+
+    let current: HTMLAnchorElement | undefined;
+
+    const update = () => {
+      const line = innerHeight * 0.25;
+      let next: HTMLAnchorElement | undefined;
+      for (const { link, heading } of entries) {
+        if (heading.getBoundingClientRect().top <= line) next = link;
+      }
+      const end = document.documentElement;
+      if (scrollY > 0 && scrollY + innerHeight >= end.scrollHeight - 2) {
+        next = entries.at(-1)?.link;
+      }
+      if (next === current) return;
+      current = next;
+
+      links.forEach((l) => l.removeAttribute("data-active"));
+      current?.setAttribute("data-active", "");
+
+      const open = current?.dataset.tocParent ?? current?.dataset.tocLink;
+      for (const group of groups) {
+        const isOpen = group.dataset.tocGroup === open;
+        group.toggleAttribute("data-open", isOpen);
+
+        const indicator = group.querySelector<HTMLElement>(".indicator");
+        if (!indicator) continue;
+        const child = isOpen && current?.dataset.tocParent ? current : null;
+        indicator.toggleAttribute("data-visible", Boolean(child));
+        if (child) {
+          indicator.style.setProperty("--y", `${child.offsetTop}px`);
+          indicator.style.setProperty("--h", `${child.offsetHeight}px`);
         }
-      },
-      { rootMargin: "0px 0px -75% 0px" },
-    );
+      }
+    };
 
-    headings.forEach((h) => observer.observe(h));
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    cleanup = () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+    };
   }
 
   setupToc();
