@@ -62,6 +62,12 @@ export const SOCIALS: {
     icon: "linkedin",
     external: true,
   },
+  {
+    href: "https://cal.com/umoru",
+    label: "Book a call",
+    icon: "calendarDots",
+    external: true,
+  },
 ];
 
 export const EMAIL = "hey@davidumoru.me";
