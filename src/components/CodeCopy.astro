@@ -5,7 +5,9 @@ import { Icon } from "./ui/Icon/Icon.tsx";
 <template data-code-copy-template>
   <button type="button" class="code-copy" aria-label="Copy code" data-silent>
     <span class="ic ic-copy"><Icon name="copy" size={16} /></span>
-    <span class="ic ic-check"><Icon name="check" variant="regular" size={16} /></span>
+    <span class="ic ic-check"
+      ><Icon name="check" variant="regular" size={16} /></span
+    >
   </button>
 </template>
 
@@ -19,27 +21,17 @@ import { Icon } from "./ui/Icon/Icon.tsx";
     const template = tpl?.content.firstElementChild;
     if (!template) return;
 
-    const blocks = document.querySelectorAll<HTMLPreElement>(
-      ".prose pre, .code-tabs pre",
-    );
-
-    blocks.forEach((pre) => {
-      if (pre.dataset.copyReady) return;
-      pre.dataset.copyReady = "true";
-
-      const wrapper = document.createElement("div");
-      wrapper.className = "code-block";
-      pre.replaceWith(wrapper);
-      wrapper.appendChild(pre);
-
-      const button = template.cloneNode(true) as HTMLButtonElement;
-      wrapper.appendChild(button);
+    function attach(
+      parent: HTMLElement,
+      getCode: () => string | null | undefined,
+    ) {
+      const button = template!.cloneNode(true) as HTMLButtonElement;
+      parent.appendChild(button);
 
       let timer = 0;
       button.addEventListener("click", async () => {
-        const code = pre.querySelector("code")?.textContent ?? "";
         try {
-          await navigator.clipboard.writeText(code);
+          await navigator.clipboard.writeText(getCode() ?? "");
           play("copy");
           button.classList.add("copied");
           window.clearTimeout(timer);
@@ -47,6 +39,35 @@ import { Icon } from "./ui/Icon/Icon.tsx";
             button.classList.remove("copied");
           }, 1500);
         } catch {}
+      });
+      return button;
+    }
+
+    document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
+      if (pre.dataset.copyReady || pre.closest(".code-tabs")) return;
+      pre.dataset.copyReady = "true";
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "code-block";
+      pre.replaceWith(wrapper);
+      wrapper.appendChild(pre);
+
+      attach(wrapper, () => pre.querySelector("code")?.textContent);
+    });
+
+    document.querySelectorAll<HTMLElement>(".code-tabs").forEach((root) => {
+      const head = root.querySelector<HTMLElement>(".code-tabs-head");
+      if (!head || root.dataset.copyReady) return;
+      root.dataset.copyReady = "true";
+
+      const button = attach(
+        head,
+        () =>
+          root.querySelector(".code-tabs-panel:not([hidden]) code")
+            ?.textContent,
+      );
+      root.addEventListener("code-tabs:change", () => {
+        button.classList.remove("copied");
       });
     });
   }
@@ -85,7 +106,6 @@ import { Icon } from "./ui/Icon/Icon.tsx";
   .code-copy.copied {
     opacity: 1;
   }
-
 
   .code-copy:active {
     scale: 0.97;

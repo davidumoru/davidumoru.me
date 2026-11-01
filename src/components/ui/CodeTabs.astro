@@ -53,22 +53,24 @@ const iconFor = (file: File) =>
 {
   files.length > 0 && (
     <div class="code-tabs">
-      <div class="code-tabs-bar" role="tablist" aria-label={label}>
-        <span class="code-tabs-pill" aria-hidden="true" />
-        {files.map((file, i) => (
-          <button
-            type="button"
-            role="tab"
-            class="code-tab"
-            id={`${uid}-tab-${i}`}
-            aria-controls={`${uid}-panel-${i}`}
-            aria-selected={i === 0 ? "true" : "false"}
-            tabindex={i === 0 ? 0 : -1}
-          >
-            <Icon name={iconFor(file)} size={16} />
-            {file.label ?? file.name}
-          </button>
-        ))}
+      <div class="code-tabs-head">
+        <div class="code-tabs-bar" role="tablist" aria-label={label}>
+          <span class="code-tabs-pill" aria-hidden="true" />
+          {files.map((file, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="code-tab"
+              id={`${uid}-tab-${i}`}
+              aria-controls={`${uid}-panel-${i}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              <Icon name={iconFor(file)} size={16} />
+              {file.label ?? file.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div class="code-tabs-panels">
@@ -131,6 +133,7 @@ const iconFor = (file: File) =>
             tab.tabIndex = active ? 0 : -1;
             if (panels[i]) panels[i].hidden = !active;
           });
+          root.dispatchEvent(new CustomEvent("code-tabs:change"));
         }
 
         if (focus) tabs[index].focus();
@@ -175,12 +178,20 @@ const iconFor = (file: File) =>
     overflow: hidden;
   }
 
-  .code-tabs-bar {
-    position: relative;
+  .code-tabs-head {
     display: flex;
-    gap: var(--space-xs);
+    align-items: center;
+    gap: var(--space-sm);
     padding: var(--space-sm);
     border-block-end: 1px solid var(--border);
+  }
+
+  .code-tabs-bar {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+    display: flex;
+    gap: var(--space-xs);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -190,7 +201,7 @@ const iconFor = (file: File) =>
 
   .code-tabs-pill {
     position: absolute;
-    inset-block: var(--space-sm);
+    inset-block: 0;
     inset-inline-start: 0;
     inline-size: 0;
     border-radius: calc(var(--radius-xl) - var(--space-sm));
@@ -230,6 +241,21 @@ const iconFor = (file: File) =>
   .code-tab:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: -2px;
+  }
+
+  .code-tabs .code-copy {
+    position: static;
+    flex-shrink: 0;
+    background: transparent;
+    opacity: 1;
+    transition:
+      background var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .code-tabs .code-copy:hover {
+      background: var(--surface-hover);
+    }
   }
 
   .code-tabs-panels {
