@@ -49,6 +49,7 @@ const lab = defineCollection({
     description: z.string().optional(),
     date: z.coerce.date(),
     status: z.enum(["live", "draft"]).default("live"),
+    reference: z.object({ label: z.string(), url: z.url() }).optional(),
   }),
 });
 

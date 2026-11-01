@@ -96,8 +96,8 @@ const files = [
     align-items: center;
     gap: var(--space-xs);
     padding-block: var(--space-xs);
-    padding-inline: var(--space-xs) var(--space-sm);
-    margin-inline-start: calc(var(--space-xs) * -1);
+    padding-inline: var(--space-sm);
+    margin-inline-start: calc(var(--space-sm) * -1);
     border-radius: var(--radius-md);
     color: var(--text-subtle);
     font-size: var(--fs-sm);
@@ -116,6 +116,7 @@ const files = [
     background: var(--surface);
   }
   .source :global(.chevron) {
+    margin-inline-start: -5.5px;
     transition: transform var(--duration-fast) ease;
   }
   .source[open] :global(.chevron) {

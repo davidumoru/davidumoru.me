@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import LabLayout from "../../layouts/LabLayout.astro";
 import Pager from "../../components/ui/Pager.astro";
+import { Icon } from "../../components/ui/Icon/Icon.tsx";
 
 export async function getStaticPaths() {
   const experiments = (
@@ -31,5 +32,53 @@ const { Content } = await render(exp);
   date={exp.data.date}
 >
   <Content />
+  {
+    exp.data.reference && (
+      <a
+        class="reference"
+        href={exp.data.reference.url}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="prefix">Inspired by</span>
+        <span class="label">{exp.data.reference.label}</span>
+        <Icon name="arrowUDownLeft" variant="regular" size={16} />
+      </a>
+    )
+  }
   <Pager prev={prev} next={next} />
 </LabLayout>
+
+<style>
+  .reference {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    inline-size: fit-content;
+    margin-block-start: var(--space-md);
+    margin-inline: calc(-1 * var(--space-sm));
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-code);
+    color: var(--text-subtle);
+    text-decoration: none;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+
+  .label {
+    color: var(--text);
+  }
+
+  .reference :global(svg) {
+    margin-inline-start: var(--space-xs);
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .reference:hover {
+      background: var(--surface);
+      color: var(--text-subtle);
+    }
+  }
+</style>
