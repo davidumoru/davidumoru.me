@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "fonts": "uv run scripts/subset-fonts.py",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",

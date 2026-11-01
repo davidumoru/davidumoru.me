@@ -7,6 +7,7 @@ import rehypeExternalLinks from "rehype-external-links";
 import { unified } from "@astrojs/markdown-remark";
 
 import vercel from "@astrojs/vercel";
+import interVariants from "./src/assets/fonts/inter/variants.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -56,18 +57,7 @@ export default defineConfig({
       name: "Inter",
       cssVariable: "--font-inter",
       options: {
-        variants: [
-          {
-            weight: "100 900",
-            style: "normal",
-            src: ["./src/assets/fonts/InterVariable.woff2"],
-          },
-          {
-            weight: "100 900",
-            style: "italic",
-            src: ["./src/assets/fonts/InterVariable-Italic.woff2"],
-          },
-        ],
+        variants: interVariants,
       },
     },
     {
