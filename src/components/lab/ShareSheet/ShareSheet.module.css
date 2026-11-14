@@ -1,0 +1,263 @@
+.root {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  padding: var(--space-lg);
+}
+
+.card {
+  display: grid;
+  inline-size: min(21rem, 100%);
+  padding: 0.75rem 0.5rem 0.5rem;
+  border-radius: 24px;
+  background: var(--surface-hover);
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  padding-inline: 0.5rem;
+  color: var(--text-subtle);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 0.75rem;
+  padding-block-end: 0.5rem;
+}
+
+.person {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.person:disabled {
+  cursor: default;
+}
+
+.slot {
+  position: relative;
+  display: block;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+
+.slot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--text);
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-normal) cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: scale var(--duration-normal) cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.person[aria-pressed="true"] .slot::before {
+  opacity: 1;
+  scale: 1;
+}
+
+.person[aria-pressed="true"] .face {
+  scale: 0.84;
+}
+
+.person:active:not(:disabled) .slot {
+  scale: 0.95;
+}
+
+.badge {
+  position: absolute;
+  inset-block-end: -0.125rem;
+  inset-inline-end: -0.125rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--surface-hover);
+  color: var(--background);
+}
+
+.badge svg {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+.name {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.person[aria-pressed="true"] .name {
+  color: var(--text);
+}
+
+.person:focus-visible {
+  outline: none;
+}
+
+.person:focus-visible .slot::before {
+  opacity: 1;
+  scale: 1;
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.tray {
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+}
+
+.compose {
+  display: grid;
+  gap: 0.5rem;
+  padding-block-start: 0.5rem;
+}
+
+.input {
+  block-size: 3rem;
+  padding-inline: 0.875rem;
+  border: none;
+  border-radius: 16px;
+  background: color-mix(
+    in oklch,
+    var(--surface-active) 70%,
+    var(--surface-hover)
+  );
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-subtle);
+}
+
+.input:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  block-size: 3rem;
+  border: none;
+  border-radius: 16px;
+  background: var(--text);
+  color: var(--surface-hover);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+}
+
+.send[data-sent] {
+  cursor: default;
+}
+
+.send:active:not([data-sent]) {
+  scale: 0.98;
+}
+
+.send:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.label {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.stack {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.stack:empty {
+  display: none;
+}
+
+.stackFace {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.stackFace + .stackFace {
+  margin-inline-start: -0.375rem;
+}
+
+.word {
+  display: inline-block;
+}
+
+.check {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .person:hover:not(:disabled) .name {
+    color: var(--text);
+  }
+
+  .send:hover:not([data-sent]) {
+    background: color-mix(in oklch, var(--text) 88%, var(--surface-hover));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .slot::before,
+  .face,
+  .name,
+  .send {
+    transition: none;
+  }
+
+  .person:active:not(:disabled) .slot,
+  .send:active:not([data-sent]) {
+    scale: none;
+  }
+}
