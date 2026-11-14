@@ -261,12 +261,7 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
   }
   .recently-watched__thumb {
     text-decoration: none;
-    transition:
-      box-shadow var(--duration-fast) var(--ease-out),
-      translate var(--duration-fast) var(--ease-out);
-  }
-  .recently-watched__thumb:is(:hover, :focus-visible) {
-    translate: 0 -2px;
+    transition: box-shadow var(--duration-fast) var(--ease-out);
   }
   .recently-watched__thumb:is(:hover, :focus-visible),
   .recently-watched__feature:is(:hover, :focus-visible)
@@ -372,9 +367,6 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
     }
     .recently-watched__thumb {
       transition: none;
-    }
-    .recently-watched__thumb:is(:hover, :focus-visible) {
-      translate: none;
     }
   }
 
