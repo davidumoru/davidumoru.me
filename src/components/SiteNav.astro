@@ -11,6 +11,8 @@ import {
 
 const pathname = normalizePath(Astro.url.pathname);
 const section = resolveSection(pathname);
+const showCrumbs = Boolean(section);
+const showSection = section && pathname !== section.href;
 
 let step = 0;
 const groups = NAV_GROUPS.map((group) => ({
@@ -34,21 +36,21 @@ const socialsIndex = step;
   </button>
 
   {
-    section && (
+    showCrumbs && (
       <nav class="site-nav-crumbs" aria-label="Breadcrumb">
         <a class="site-nav-crumb" href="/">
           David Umoru
         </a>
-        <span class="site-nav-crumb-sep" aria-hidden="true">
-          /
-        </span>
-        <a
-          class="site-nav-crumb is-section"
-          href={section.href}
-          aria-current={pathname === section.href ? "page" : undefined}
-        >
-          {section.label}
-        </a>
+        {showSection && (
+          <>
+            <span class="site-nav-crumb-sep" aria-hidden="true">
+              /
+            </span>
+            <a class="site-nav-crumb is-section" href={section.href}>
+              {section.label}
+            </a>
+          </>
+        )}
       </nav>
     )
   }
