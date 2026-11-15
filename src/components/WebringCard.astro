@@ -14,7 +14,13 @@ const { title, description, url, prev, next, color } = entry.data;
   class="webring"
   style={`--ring-bg: var(--${color}-2); --ring-bg-hover: var(--${color}-3); --ring-edge: var(--${color}-5); --ring-text: var(--${color}-11);`}
 >
-  <a class="nav" href={prev} aria-label={`Previous site in ${title}`}>
+  <a
+    class="nav"
+    href={prev}
+    target="_blank"
+    rel="noopener"
+    aria-label={`Previous site in ${title}`}
+  >
     <Icon
       name="arrowLeft"
       variant="regular"
@@ -26,7 +32,13 @@ const { title, description, url, prev, next, color } = entry.data;
     <h2 class="title">{title}</h2>
     <p class="desc">{description}</p>
   </a>
-  <a class="nav" href={next} aria-label={`Next site in ${title}`}>
+  <a
+    class="nav"
+    href={next}
+    target="_blank"
+    rel="noopener"
+    aria-label={`Next site in ${title}`}
+  >
     <Icon
       name="arrowRight"
       variant="regular"
