@@ -1,8 +1,14 @@
 import { getCollection } from "astro:content";
 
-export type OgRoute = { slug: string; title: string; description?: string };
+export type OgRoute = {
+  slug: string;
+  title: string;
+  description?: string;
+  home?: boolean;
+};
 
 const STATIC: OgRoute[] = [
+  { slug: "index", title: "David Umoru", home: true },
   {
     slug: "bookmarks",
     title: "Bookmarks",

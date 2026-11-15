@@ -12,12 +12,15 @@ const asset = (p: string) => join(process.cwd(), "src/assets", p);
 
 const [sansMedium, background] = await Promise.all([
   readFile(asset("fonts/og/inter-500.ttf")),
-  readFile(asset("og-bg.png")),
+  readFile(asset("og.png")),
 ]);
 
 const bg = `data:image/png;base64,${background.toString("base64")}`;
 
 const TRACKING = -0.04;
+const SIG_BOTTOM = 58;
+const SIGNATURE = ["David Umoru", "Design Engineer"];
+const HOME = [...SIGNATURE, "© MMXXVI"];
 
 const fonts = [
   {
@@ -39,22 +42,38 @@ function card(route: OgRoute) {
     textTransform: "uppercase",
   };
 
-  const children: unknown[] = [
-    {
-      type: "div",
-      props: { style: { ...line, color: "#111111" }, children: route.title },
-    },
-  ];
+  const text = (children: string, color = "#111111", extra = {}) => ({
+    type: "div",
+    props: { style: { ...line, color, ...extra }, children },
+  });
 
-  if (route.description) {
-    children.push({
-      type: "div",
-      props: {
-        style: { ...line, color: "#8a8a8a", maxWidth: 460 },
-        children: route.description,
-      },
-    });
+  const stack = (lines: string[]) =>
+    lines.map((l) => text(l, undefined, { lineHeight: 1.25 }));
+
+  const children: unknown[] = route.home ? stack(HOME) : [text(route.title)];
+
+  if (!route.home && route.description) {
+    children.push(text(route.description, "#8a8a8a", { maxWidth: 460 }));
   }
+
+  const signature = route.home
+    ? []
+    : [
+        {
+          type: "div",
+          props: {
+            style: {
+              position: "absolute",
+              right: 64,
+              bottom: SIG_BOTTOM,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-end",
+            },
+            children: stack(SIGNATURE),
+          },
+        },
+      ];
 
   return {
     type: "div",
@@ -78,6 +97,7 @@ function card(route: OgRoute) {
             children,
           },
         },
+        ...signature,
       ],
     },
   };
