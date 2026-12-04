@@ -142,6 +142,12 @@ Never fully awake, never truly asleep.
 
 ---
 
+> "There is no rest for me in this world. Perhaps, in the next."
+>
+> -- Thomas Shelby, Peaky Blinders
+
+---
+
 "Organized chaos"
 
 ---
