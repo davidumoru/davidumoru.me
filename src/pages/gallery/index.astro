@@ -4,7 +4,7 @@ import PageHeader from "../../components/PageHeader.astro";
 import { COMING_SOON, STACK, getAlbums, photoName } from "../../utils/gallery";
 
 const description =
-  "Places I've wandered through, and the things I've seen and liked along the way.";
+  "A collection of places I've wandered through and things I've seen.";
 
 const albums = COMING_SOON ? [] : await getAlbums();
 ---
@@ -19,10 +19,7 @@ const albums = COMING_SOON ? [] : await getAlbums();
           <span class="soon__frame" />
           <span class="soon__frame" />
         </div>
-        <p class="soon__note">
-          <span class="soon__title">Coming soon</span>
-          For when I finally start taking photos.
-        </p>
+        <p class="soon__note">Coming soon :)</p>
       </div>
     ) : (
       <ul class="albums">
@@ -255,15 +252,8 @@ const albums = COMING_SOON ? [] : await getAlbums();
   }
 
   .soon__note {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
     margin: 0;
     font-size: var(--fs-sm);
-    color: var(--text-muted);
-  }
-
-  .soon__title {
     font-weight: var(--fw-heading);
     color: var(--text);
   }
