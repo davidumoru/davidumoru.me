@@ -55,11 +55,15 @@ for (let i = scraps.length - 1; i > 0; i--) {
   [scraps[i], scraps[j]] = [scraps[j], scraps[i]];
 }
 
-const bands = Array.from({ length: scraps.length }, (_, k) => k);
-for (let k = bands.length - 1; k > 0; k--) {
-  const j = Math.floor(seededRandom((k + 1) * 97) * (k + 1));
-  [bands[k], bands[j]] = [bands[j], bands[k]];
-}
+const photos = scraps.filter((scrap) => scrap.image);
+const notes = scraps.filter((scrap) => !scrap.image);
+const total = scraps.length;
+scraps.length = 0;
+photos.forEach((photo, k) => {
+  const slot = Math.round(((k + 0.5) * total) / photos.length);
+  scraps.push(...notes.splice(0, slot - scraps.length), photo);
+});
+scraps.push(...notes);
 
 const inks = Array.from(
   { length: scraps.length },
@@ -70,7 +74,7 @@ for (let k = inks.length - 1; k > 0; k--) {
   [inks[k], inks[j]] = [inks[j], inks[k]];
 }
 
-const STEP = 3.5;
+const STEP = 5;
 
 const cards = scraps.map((scrap, i) => {
   const photo = scrap.image
@@ -84,22 +88,23 @@ const cards = scraps.map((scrap, i) => {
     html: photo ? null : md.render(scrap.content),
     palette: photo ? POLAROID : PALETTE[inks[i]],
     rotation: (seededRandom((i + 1) * 13) - 0.5) * 8,
-    x: (bands[i] + seededRandom((i + 1) * 29)) / scraps.length,
-    y: Math.max(0, i * STEP + (seededRandom((i + 1) * 31) - 0.5) * 4),
+    drift: seededRandom((i + 1) * 29) * 0.3,
+    y: i * STEP,
   };
 });
 
-const pileHeight = (cards.length - 1) * STEP + 42;
+const pileHeight = (cards.length - 1) * STEP + 30;
 ---
 
 <BaseLayout title="Scraps" description={description}>
   <PageHeader title="Scraps" description={description} showDescription />
   <section class="scraps-pile" style={`--pile-h: ${pileHeight}rem;`}>
     {
-      cards.map((card) => (
+      cards.map((card, i) => (
         <article
-          class="scrap"
-          style={`--card-bg: ${card.palette.bg}; --card-ink: ${card.palette.ink}; --rot: ${card.rotation.toFixed(2)}deg; --x: ${card.x.toFixed(3)}; --y: ${card.y.toFixed(2)}rem;`}
+          class:list={["scrap", card.photo && "scrap--photo"]}
+          data-drift={card.drift.toFixed(3)}
+          style={`--card-bg: ${card.palette.bg}; --card-ink: ${card.palette.ink}; --rot: ${card.rotation.toFixed(2)}deg; --x: ${(i % 2 ? 1 - card.drift : card.drift).toFixed(3)}; --y: ${card.y.toFixed(2)}rem;`}
         >
           {card.photo ? (
             <figure class="photo">
@@ -120,10 +125,60 @@ const pileHeight = (cards.length - 1) * STEP + 42;
     const pile = document.querySelector<HTMLElement>(".scraps-pile");
     if (!pile) return;
 
+    const cards = [...pile.querySelectorAll<HTMLElement>(".scrap")];
     const canDrag = matchMedia("(pointer: fine)").matches;
     let topZ = 10;
 
-    for (const card of pile.querySelectorAll<HTMLElement>(".scrap")) {
+    // Each card goes into the shortest column.
+    const stack = () => {
+      const width = pile.clientWidth;
+      const note = cards.find((card) => !card.matches(".scrap--photo"));
+      const noteWidth = note?.offsetWidth ?? width;
+      const columns = Math.max(
+        2,
+        Math.round((width - noteWidth) / (noteWidth * 0.8)) + 1,
+      );
+      const pitch = (width - noteWidth) / (columns - 1);
+      const ends = Array<number>(columns).fill(0);
+      let lastTop = -Infinity;
+
+      for (const card of cards) {
+        const column = ends.indexOf(Math.min(...ends));
+        const top = Math.max(0, ends[column] - 8, lastTop + 40);
+        const drift = parseFloat(card.dataset.drift ?? "0") - 0.15;
+        const w = card.offsetWidth;
+        const left = column * pitch + (noteWidth - w) / 2 + drift * pitch * 0.5;
+        card.style.setProperty(
+          "--left",
+          `${Math.min(Math.max(left, 0), width - w)}px`,
+        );
+        card.style.setProperty("--y", `${top}px`);
+        ends[column] = top + card.offsetHeight;
+        lastTop = top;
+      }
+      pile.style.setProperty("--pile-h", `${Math.max(...ends) + 48}px`);
+    };
+
+    let queued = false;
+    const observer = new ResizeObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        stack();
+      });
+    });
+    observer.observe(pile);
+    for (const card of cards) observer.observe(card);
+    document.addEventListener(
+      "astro:before-swap",
+      () => observer.disconnect(),
+      {
+        once: true,
+      },
+    );
+
+    for (const card of cards) {
       card.addEventListener("pointerdown", (event) => {
         if (event.button !== 0) return;
         if ((event.target as HTMLElement).closest("a")) return;
@@ -170,26 +225,19 @@ const pileHeight = (cards.length - 1) * STEP + 42;
 
 <style>
   .scraps-pile {
+    --pile-w: min(80rem, 100vw - 2 * var(--space-lg));
     position: relative;
-    inline-size: 100vw;
+    inline-size: var(--pile-w);
     block-size: var(--pile-h);
-    margin-inline: calc(50% - 50vw);
+    margin-inline: calc(50% - var(--pile-w) / 2);
     margin-block-start: var(--space-lg);
-    padding-inline: var(--space-lg);
-    box-sizing: border-box;
   }
 
   .scrap {
+    --w: min(30rem, 100%);
     position: absolute;
-    inline-size: min(34rem, calc(100vw - 2 * var(--space-lg)));
-    inset-inline-start: calc(
-      var(--space-lg) +
-        (
-          100% - 2 * var(--space-lg) -
-            min(34rem, calc(100vw - 2 * var(--space-lg)))
-        ) *
-        var(--x)
-    );
+    inline-size: var(--w);
+    inset-inline-start: var(--left, calc((100% - var(--w)) * var(--x)));
     inset-block-start: var(--y);
     padding: var(--space-lg) var(--space-xl) var(--space-xl);
     background: var(--card-bg);
@@ -205,6 +253,11 @@ const pileHeight = (cards.length - 1) * STEP + 42;
     transition:
       box-shadow var(--duration-fast) var(--ease-out),
       scale var(--duration-fast) var(--ease-out);
+  }
+
+  .scrap--photo {
+    --w: min(20rem, 100%);
+    padding: var(--space-md) var(--space-md) var(--space-lg);
   }
 
   .scrap[data-dragging] {
