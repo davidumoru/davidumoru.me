@@ -5,7 +5,7 @@ import PageHeader from "../components/PageHeader.astro";
 import { formatDate, toISODate } from "../utils/date";
 
 const description =
-  "A running log of what I'm up to, where my head's at, and the occasional life update.";
+  "A running log of what I'm up to, where my head's at, and whatever else.";
 
 const entries = (await getCollection("now")).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
