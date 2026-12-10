@@ -4,6 +4,18 @@
   "icon": "wrench",
   "bookmarks": [
     {
+      "title": "Atlas",
+      "url": "https://atlasformac.com/"
+    },
+    {
+      "title": "before-and-after",
+      "url": "https://www.jm.sv/before-and-after"
+    },
+    {
+      "title": "Caustic",
+      "url": "https://caustic.wtf/"
+    },
+    {
       "title": "Gradient Avatars",
       "url": "https://avatars.outpacestudios.com/"
     },
@@ -12,12 +24,24 @@
       "url": "https://www.iroh.computer/sendme"
     },
     {
+      "title": "Mark's Overprinter",
+      "url": "https://thinkmake.github.io/overprinter.markhurrell.com/"
+    },
+    {
       "title": "My Life in Weeks",
       "url": "https://life-in-weeks.jeremyrobertjones.com/"
     },
     {
+      "title": "resurface.blog",
+      "url": "https://resurface.blog/"
+    },
+    {
       "title": "Simon Willison's tools",
       "url": "https://tools.simonwillison.net/"
+    },
+    {
+      "title": "VERT",
+      "url": "https://vert.sh/"
     }
   ]
 }

@@ -4,6 +4,10 @@
   "icon": "usersThree",
   "bookmarks": [
     {
+      "title": "Adil Mania",
+      "url": "https://www.adilmania.com/"
+    },
+    {
       "title": "Alex Victor Abraham",
       "url": "https://alexvictorabraham.com/"
     },
@@ -24,8 +28,24 @@
       "url": "https://fflurpage.com/"
     },
     {
+      "title": "Gray Studios",
+      "url": "https://www.madebygray.studio/"
+    },
+    {
+      "title": "Jesper Landberg",
+      "url": "https://jesperlandberg.com/"
+    },
+    {
       "title": "Joshua Wolk",
       "url": "https://www.joshuawolk.com/"
+    },
+    {
+      "title": "Juliette",
+      "url": "https://shedsgns.me/infinity"
+    },
+    {
+      "title": "Keya Vadgama",
+      "url": "https://keyavadgama.com/"
     },
     {
       "title": "Lakshay Bhushan",
@@ -36,12 +56,20 @@
       "url": "https://leerob.com/bookmarks"
     },
     {
+      "title": "Locomotive",
+      "url": "https://locomotive.ca/en"
+    },
+    {
       "title": "Luca Da Corte",
       "url": "https://dacorte.dev/"
     },
     {
       "title": "Marvin Schwaibold",
       "url": "https://2022.marvinschwaibold.com/"
+    },
+    {
+      "title": "Minjun Chen",
+      "url": "https://minjunchen.com/"
     },
     {
       "title": "Nabiu Studio",
@@ -90,6 +118,10 @@
     {
       "title": "Rauno Freiberg: Photos",
       "url": "https://2022.rauno.me/photos"
+    },
+    {
+      "title": "Ravi Klaassens",
+      "url": "https://www.raviklaassens.com/"
     },
     {
       "title": "Robin Spielmann",

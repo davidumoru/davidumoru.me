@@ -12,6 +12,10 @@
       "url": "https://www.nan.fyi/database"
     },
     {
+      "title": "Design rules by Jef Raskin",
+      "url": "https://mprove.de/script/02/raskin/designrules.html"
+    },
+    {
       "title": "History of Software Design",
       "url": "https://historyofsoftware.org/"
     },
@@ -24,8 +28,16 @@
       "url": "https://jnnnthnn.com/how-to-build-your-own-perplexity-for-any-dataset"
     },
     {
+      "title": "Many ways to win",
+      "url": "https://stephango.com/moats"
+    },
+    {
       "title": "Notes on Taste",
       "url": "https://www.are.na/editorial/notes-on-taste"
+    },
+    {
+      "title": "Rauno's Field Notes",
+      "url": "https://rauno.me/notes"
     },
     {
       "title": "Robotics for software engineers",
