@@ -1,4 +1,5 @@
 ---
+import CodeBlock from "../../components/ui/CodeBlock.astro";
 import { render, type CollectionEntry } from "astro:content";
 import ProseLayout from "../../layouts/ProseLayout.astro";
 import Pager from "../../components/ui/Pager.astro";
@@ -38,6 +39,6 @@ const { Content, headings } = await render(post);
   type="article"
 >
   <Toc slot="toc" headings={headings} />
-  <Content />
+  <Content components={{ pre: CodeBlock }} />
   <Pager prev={prev} next={next} />
 </ProseLayout>

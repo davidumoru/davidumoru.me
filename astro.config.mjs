@@ -104,6 +104,14 @@ export default defineConfig({
         light: "github-light",
         dark: "github-dark",
       },
+      transformers: [
+        {
+          pre(node) {
+            const title = this.options.meta?.__raw?.match(/title="([^"]+)"/);
+            if (title) node.properties["data-title"] = title[1];
+          },
+        },
+      ],
     },
   },
 

@@ -3,6 +3,7 @@ import { Code } from "astro:components";
 import type { ComponentProps } from "astro/types";
 import { Icon } from "./Icon/Icon.tsx";
 import type { IconName } from "./Icon/Icon.tsx";
+import { codeIcon } from "../../utils/code-icons";
 
 type CodeLanguage = Extract<
   NonNullable<ComponentProps<typeof Code>["lang"]>,
@@ -25,29 +26,7 @@ interface Props {
 const { files, label = "Files" } = Astro.props;
 const uid = `ct-${crypto.randomUUID().slice(0, 8)}`;
 
-const icons: Record<string, IconName> = {
-  tsx: "atom",
-  jsx: "atom",
-  ts: "fileTs",
-  js: "fileJs",
-  mjs: "fileJs",
-  css: "fileCss",
-  html: "fileHtml",
-  py: "filePy",
-  md: "fileMd",
-  mdx: "fileMd",
-  svg: "fileSvg",
-  sql: "fileSql",
-  rs: "fileRs",
-  json: "bracketsCurly",
-  txt: "fileTxt",
-  sh: "terminalWindow",
-  bash: "terminalWindow",
-  zsh: "terminalWindow",
-};
-
-const iconFor = (file: File) =>
-  file.icon ?? icons[file.lang.toLowerCase()] ?? "fileCode";
+const iconFor = (file: File) => file.icon ?? codeIcon(file.lang);
 ---
 
 {
@@ -171,40 +150,12 @@ const iconFor = (file: File) =>
 </script>
 
 <style is:global>
-  .code-tabs {
-    background: var(--background);
-    box-shadow: var(--shadow-border);
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-  }
-
-  .code-tabs-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: var(--space-sm);
-    border-block-end: 1px solid var(--border);
-  }
-
-  .code-tabs-bar {
-    position: relative;
-    flex: 1;
-    min-inline-size: 0;
-    display: flex;
-    gap: var(--space-xs);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .code-tabs-bar::-webkit-scrollbar {
-    display: none;
-  }
-
   .code-tabs-pill {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: 0;
-    border-radius: calc(var(--radius-xl) - var(--space-sm));
+    border-radius: var(--ct-radius);
     background: var(--surface-hover);
     opacity: 0;
     pointer-events: none;
@@ -213,62 +164,26 @@ const iconFor = (file: File) =>
       inline-size var(--duration-normal) var(--ease-out);
   }
 
-  .code-tab {
+  button.code-tab {
     position: relative;
     z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    flex-shrink: 0;
-    padding-block: var(--space-xs);
-    padding-inline: var(--space-sm);
     border: none;
-    border-radius: calc(var(--radius-xl) - var(--space-sm));
     background: transparent;
     color: var(--text-subtle);
-    font-family: var(--font-geist-mono), monospace;
-    font-size: var(--fs-code);
-    white-space: nowrap;
     cursor: pointer;
     transition: color var(--duration-fast) var(--ease-out);
   }
-  .code-tab:hover {
+  button.code-tab:hover,
+  button.code-tab[aria-selected="true"] {
     color: var(--text);
   }
-  .code-tab[aria-selected="true"] {
-    color: var(--text);
-  }
-  .code-tab:focus-visible {
+  button.code-tab:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: -2px;
   }
 
-  .code-tabs .code-copy {
-    position: static;
-    flex-shrink: 0;
-    background: transparent;
-    opacity: 1;
-    transition:
-      background var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .code-tabs .code-copy:hover {
-      background: var(--surface-hover);
-    }
-  }
-
-  .code-tabs-panels {
-    overflow: hidden;
-  }
-
   .code-tabs-panel[hidden] {
     display: none;
-  }
-
-  .code-tabs pre {
-    box-shadow: none;
-    border-radius: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

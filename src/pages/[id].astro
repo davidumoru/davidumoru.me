@@ -1,4 +1,5 @@
 ---
+import CodeBlock from "../components/ui/CodeBlock.astro";
 import { getCollection, render } from "astro:content";
 import ProseLayout from "../layouts/ProseLayout.astro";
 
@@ -23,5 +24,5 @@ const { Content } = await render(page);
   coverAlt={page.data.coverAlt}
   showDescription
 >
-  <Content />
+  <Content components={{ pre: CodeBlock }} />
 </ProseLayout>
