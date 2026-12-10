@@ -27,6 +27,7 @@ const coverTransition = caseStudyHref ? `work-cover-${entry.id}` : undefined;
           alt={coverAlt ?? ""}
           ratio="16 / 10"
           width={1280}
+          loading={coverTransition ? "eager" : "lazy"}
           transitionName={coverTransition}
         />
       ) : (

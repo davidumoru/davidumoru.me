@@ -42,6 +42,7 @@ const { Content, headings } = await render(project);
   cover={project.data.cover}
   coverAlt={project.data.coverAlt}
   coverTransitionName={`work-cover-${project.id}`}
+  coverRatio="16 / 10"
   type="article"
 >
   <Toc slot="toc" headings={headings} />

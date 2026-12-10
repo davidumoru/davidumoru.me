@@ -27,17 +27,11 @@ const {
 } = Astro.props;
 
 const isRemote = typeof src === "string";
-const mediaStyle =
-  [
-    ratio ? `aspect-ratio: ${ratio}` : undefined,
-    transitionName ? `view-transition-name: ${transitionName}` : undefined,
-  ]
-    .filter(Boolean)
-    .join("; ") || undefined;
+const mediaStyle = ratio ? `aspect-ratio: ${ratio}` : undefined;
 const hasCaption = Astro.slots.has("default");
 
 let lqip: string | undefined;
-if (!isRemote) {
+if (!isRemote && !transitionName) {
   const path = (src as ImageMetadata & { fsPath?: string }).fsPath;
   if (path) {
     try {
@@ -52,7 +46,9 @@ if (!isRemote) {
   }
 }
 
-const frameStyle = lqip ? `--lqip: url(${lqip})` : undefined;
+const frameStyle = transitionName
+  ? `view-transition-name: ${transitionName}`
+  : lqip && `--lqip: url(${lqip})`;
 ---
 
 <figure class:list={["figure", full && "full", className]}>
