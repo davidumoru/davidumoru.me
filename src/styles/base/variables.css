@@ -398,6 +398,7 @@
 
 :root {
   --content-width: 43rem;
+  --wide-width: 60rem;
 
   --fs-xs: 0.75rem;
   --fs-code: 0.8125rem;
