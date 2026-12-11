@@ -1,0 +1,10 @@
+.arrow-x {
+  transition: translate var(--duration-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow-x {
+    transition: none;
+    translate: none !important;
+  }
+}

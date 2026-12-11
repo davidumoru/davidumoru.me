@@ -49,23 +49,12 @@ const { title, description, url, prev, next, color } = entry.data;
 </article>
 
 <style>
-  :global(.arrow-x) {
-    transition: translate var(--duration-fast) var(--ease-out);
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .nav:hover :global(.arrow-prev) {
-      translate: -2px 0;
+      translate: calc(var(--arrow-nudge) * -1) 0;
     }
     .nav:hover :global(.arrow-next) {
-      translate: 2px 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(.arrow-x) {
-      transition: none;
-      translate: none !important;
+      translate: var(--arrow-nudge) 0;
     }
   }
 

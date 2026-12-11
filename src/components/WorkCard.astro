@@ -83,23 +83,12 @@ const coverTransition = caseStudyHref ? `work-cover-${entry.id}` : undefined;
 </article>
 
 <style>
-  :global(.arrow-x) {
-    transition: translate var(--duration-fast) var(--ease-out);
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .action:hover :global(.arrow-next) {
-      translate: 2px 0;
+      translate: var(--arrow-nudge) 0;
     }
     .action:hover :global(.arrow-out) {
-      translate: 2px -2px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(.arrow-x) {
-      transition: none;
-      translate: none !important;
+      translate: var(--arrow-nudge) calc(var(--arrow-nudge) * -1);
     }
   }
 

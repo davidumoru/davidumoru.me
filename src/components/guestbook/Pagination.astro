@@ -85,24 +85,13 @@ const count = `${total.toLocaleString()} ${total === 1 ? "stamp" : "stamps"} on 
     }
   }
 
-  :global(.arrow-x) {
-    transition: translate var(--duration-fast) var(--ease-out);
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .pager-btn:hover :global(.arrow-first),
     .pager-btn:hover :global(.arrow-prev) {
-      translate: -2px 0;
+      translate: calc(var(--arrow-nudge) * -1) 0;
     }
     .pager-btn:hover :global(.arrow-next) {
-      translate: 2px 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(.arrow-x) {
-      transition: none;
-      translate: none !important;
+      translate: var(--arrow-nudge) 0;
     }
   }
 

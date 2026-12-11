@@ -601,23 +601,15 @@ const invalid = new Set(
 </script>
 
 <style>
-  :global(.arrow-x) {
-    transition: translate var(--duration-fast) var(--ease-out);
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .tape-form__foot button:hover :global(.arrow-next) {
-      translate: 2px 0;
+      translate: var(--arrow-nudge) 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .shell:active .shell__swatch {
       scale: none;
-    }
-    :global(.arrow-x) {
-      transition: none;
-      translate: none !important;
     }
   }
 
