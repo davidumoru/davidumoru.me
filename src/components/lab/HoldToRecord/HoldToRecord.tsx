@@ -125,7 +125,12 @@ export default function HoldToRecord() {
     null,
   );
   const [playing, setPlaying] = useState(false);
-  const [played, setPlayed] = useState(0);
+  const [played, setPlayedState] = useState(0);
+  const playhead = useRef(0);
+  const setPlayed = (p: number) => {
+    playhead.current = p;
+    setPlayedState(p);
+  };
 
   const hold = useRef<HTMLButtonElement>(null);
   const start = useRef({ x: 0, t: 0 });
@@ -176,11 +181,18 @@ export default function HoldToRecord() {
   useEffect(() => {
     if (!playing || !take) return;
     let raf = 0;
-    const from = performance.now() - played * take.ms;
+    const from = performance.now() - playhead.current * take.ms;
+    const frame = (p: number) =>
+      `${Math.round(p * TAKE_BARS)}:${Math.floor((take.ms - p * take.ms) / 1000)}`;
+    let shown = frame(playhead.current);
     const step = (now: number) => {
       const p = Math.min(1, (now - from) / take.ms);
       if (p < 1) {
-        setPlayed(p);
+        playhead.current = p;
+        if (frame(p) !== shown) {
+          shown = frame(p);
+          setPlayedState(p);
+        }
         raf = requestAnimationFrame(step);
       } else {
         setPlayed(1);
