@@ -116,6 +116,11 @@ export async function ogRoutes(): Promise<OgRoute[]> {
   ];
 }
 
-export async function ogSlugs(): Promise<Set<string>> {
-  return new Set((await ogRoutes()).map((r) => r.slug));
+let slugs: Promise<Set<string>> | undefined;
+
+export function ogSlugs(): Promise<Set<string>> {
+  const load = () =>
+    ogRoutes().then((routes) => new Set(routes.map((r) => r.slug)));
+  if (import.meta.env.DEV) return load();
+  return (slugs ??= load());
 }
