@@ -4,8 +4,8 @@
 
 .prose
   > :where(
-    * + :is(.code-tabs, table),
-    :is(.code-tabs, table) + *:not(hr, h2, h3, h4)
+    * + :is(.code-tabs, table, .facts),
+    :is(.code-tabs, table, .facts) + *:not(hr, h2, h3, h4)
   ) {
   margin-block-start: var(--space-xl);
 }

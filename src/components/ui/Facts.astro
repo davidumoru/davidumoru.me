@@ -1,0 +1,81 @@
+---
+interface Props {
+  timeline?: string;
+  role?: string;
+  team?: string;
+  tech?: string;
+  status?: string;
+}
+
+const { timeline, role, team, tech, status } = Astro.props;
+const facts = [
+  ["Timeline", timeline],
+  ["My Role", role],
+  ["Team", team],
+  ["Tech", tech],
+  ["Status", status],
+].filter((fact): fact is [string, string] => Boolean(fact[1]));
+---
+
+<dl class="facts">
+  <span class="card" style={`grid-row: 1 / span ${facts.length}`}></span>
+  {
+    facts.map(([label, value], i) => (
+      <>
+        <dt style={`grid-row: ${i + 1}`}>{label}</dt>
+        <dd style={`grid-row: ${i + 1}`}>{value}</dd>
+      </>
+    ))
+  }
+</dl>
+
+<style>
+  .facts {
+    --facts-inset: var(--tray-inset);
+    --facts-radius: var(--radius-md);
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    isolation: isolate;
+    padding: var(--facts-inset);
+    border-radius: calc(var(--facts-radius) + var(--facts-inset));
+    background: var(--surface);
+    box-shadow: var(--shadow-border);
+    font-size: var(--fs-sm);
+    overflow-wrap: break-word;
+  }
+
+  .card {
+    grid-column: 2;
+    z-index: -1;
+    border-radius: var(--facts-radius);
+    background: var(--background);
+    box-shadow: var(--shadow-border);
+  }
+
+  dt,
+  dd {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  dt {
+    grid-column: 1;
+    font-weight: var(--fw-medium);
+    color: var(--text-muted);
+  }
+
+  dd {
+    grid-column: 2;
+    margin: 0;
+    color: var(--text);
+  }
+
+  dd + dt + dd {
+    border-block-start: 1px solid var(--border);
+  }
+
+  @media (min-width: 48rem) {
+    .facts {
+      margin-inline: calc(var(--space-xl) * -1);
+    }
+  }
+</style>
