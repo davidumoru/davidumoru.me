@@ -5,7 +5,7 @@ interface Props {
 }
 
 const { type, message } = Astro.props;
-const mark = type === "success" ? "Posted" : "Return to sender";
+const mark = type === "success" ? "Posted" : "Returned";
 ---
 
 <div class="alert" data-type={type} role="alert">
@@ -91,6 +91,15 @@ const mark = type === "success" ? "Posted" : "Return to sender";
     opacity: 1;
     outline: 2px solid currentColor;
     outline-offset: 1px;
+  }
+
+  @media (max-width: 30rem) {
+    .alert {
+      gap: 0.5rem;
+    }
+    .alert-message {
+      font-size: 0.8rem;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {

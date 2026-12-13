@@ -48,11 +48,15 @@ if (Astro.request.method === "POST") {
     return Astro.redirect("/guestbook?error=too_many_links");
   }
 
-  await turso.execute({
-    sql: `INSERT INTO GuestBook (author, link, content, country, timestamp)
-          VALUES (?, ?, ?, ?, ?)`,
-    args: [author, link || null, content, country, new Date().toISOString()],
-  });
+  try {
+    await turso.execute({
+      sql: `INSERT INTO GuestBook (author, link, content, country, timestamp)
+            VALUES (?, ?, ?, ?, ?)`,
+      args: [author, link || null, content, country, new Date().toISOString()],
+    });
+  } catch {
+    return Astro.redirect("/guestbook?error=unavailable");
+  }
 
   return Astro.redirect("/guestbook?success=message_added");
 }
@@ -87,20 +91,22 @@ const error = Astro.url.searchParams.get("error");
     {success && <Alert type="success" message="Your card is on the wall." />}
     {
       error === "invalid_input" && (
-        <Alert
-          type="error"
-          message="That card needs a name and a message."
-        />
+        <Alert type="error" message="Add a name and a message." />
       )
     }
     {
       error === "invalid_link" && (
-        <Alert type="error" message="That URL does not look right." />
+        <Alert type="error" message="That link looks off." />
+      )
+    }
+    {
+      error === "unavailable" && (
+        <Alert type="error" message="Didn't post. Try again." />
       )
     }
     {
       error === "too_many_links" && (
-        <Alert type="error" message="One link per card, please." />
+        <Alert type="error" message="One link per card." />
       )
     }
   </div>

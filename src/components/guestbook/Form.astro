@@ -436,7 +436,14 @@ const { countries } = Astro.props;
     });
 
     form.addEventListener("submit", (event) => {
-      if (select.value) return;
+      if (select.value) {
+        const button = form.querySelector<HTMLButtonElement>(".post-mark");
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Posting…";
+        }
+        return;
+      }
       event.preventDefault();
       input.setCustomValidity("Pick a country from the list.");
       input.reportValidity();
