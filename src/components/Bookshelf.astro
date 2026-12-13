@@ -163,12 +163,19 @@ const fill = [5, 4, 3, 2]
     transform: perspective(var(--perspective)) rotateX(var(--lean));
     transform-origin: bottom center;
     background: var(--surface);
-    box-shadow:
-      var(--shadow-xs),
-      inset 0 0 0 1px var(--image-outline);
+    box-shadow: var(--shadow-xs);
     transition:
       transform var(--duration-slow) var(--ease-out),
       translate var(--duration-slow) var(--ease-out);
+  }
+
+  .bookshelf__book::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
   }
 
   .bookshelf__book img {

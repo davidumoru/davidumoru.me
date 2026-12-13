@@ -187,15 +187,24 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
 
   .recently-watched__poster,
   .recently-watched__thumb {
+    position: relative;
     display: block;
     overflow: hidden;
     border-radius: var(--radius-sm);
     background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--image-outline);
   }
   .recently-watched__poster,
   .recently-watched__thumb {
     aspect-ratio: 2 / 3;
+  }
+  .recently-watched__poster::after,
+  .recently-watched__thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
   }
   .recently-watched__poster {
     aspect-ratio: auto;
@@ -266,9 +275,7 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
   .recently-watched__thumb:is(:hover, :focus-visible),
   .recently-watched__feature:is(:hover, :focus-visible)
     .recently-watched__poster {
-    box-shadow:
-      0 0 0 2px var(--primary),
-      inset 0 0 0 1px var(--image-outline);
+    box-shadow: 0 0 0 2px var(--primary);
   }
   .recently-watched__thumb:focus-visible,
   a.recently-watched__title:focus-visible {

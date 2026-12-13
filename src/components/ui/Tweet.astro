@@ -93,14 +93,15 @@ const square = tweet?.user.profile_image_shape === "Square";
   tweet ? (
     <a class="tweet" href={href} target="_blank" rel="noopener">
       <span class="tweet-head">
-        <img
-          class:list={["tweet-avatar", { "is-square": square }]}
-          src={tweet.user.profile_image_url_https.replace("_normal", "_x96")}
-          alt=""
-          width="48"
-          height="48"
-          loading="lazy"
-        />
+        <span class:list={["tweet-avatar", { "is-square": square }]}>
+          <img
+            src={tweet.user.profile_image_url_https.replace("_normal", "_x96")}
+            alt=""
+            width="48"
+            height="48"
+            loading="lazy"
+          />
+        </span>
         <span class="tweet-who">
           <span class="tweet-name">
             {tweet.user.name}
@@ -117,13 +118,15 @@ const square = tweet?.user.profile_image_shape === "Square";
       {tweet.photos?.length ? (
         <span class="tweet-media">
           {tweet.photos.map((photo) => (
-            <img
-              src={photo.url}
-              alt=""
-              width={photo.width}
-              height={photo.height}
-              loading="lazy"
-            />
+            <span class="tweet-photo">
+              <img
+                src={photo.url}
+                alt=""
+                width={photo.width}
+                height={photo.height}
+                loading="lazy"
+              />
+            </span>
           ))}
         </span>
       ) : null}
@@ -185,12 +188,32 @@ const square = tweet?.user.profile_image_shape === "Square";
     gap: var(--space-sm);
   }
 
+  .tweet-avatar,
+  .tweet-photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .tweet-avatar::after,
+  .tweet-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
+  }
   .tweet-avatar {
+    flex: none;
     inline-size: 3rem;
     block-size: 3rem;
     border-radius: 50%;
+  }
+  .tweet-avatar img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
-    box-shadow: inset 0 0 0 1px var(--image-outline);
   }
   .tweet-avatar.is-square {
     border-radius: var(--radius-lg);
@@ -230,11 +253,13 @@ const square = tweet?.user.profile_image_shape === "Square";
     gap: var(--space-xs);
     margin-block-start: var(--space-md);
   }
-  .tweet-media img {
+  .tweet-photo {
+    border-radius: var(--radius-lg);
+  }
+  .tweet-photo img {
+    display: block;
     inline-size: 100%;
     block-size: auto;
-    border-radius: var(--radius-lg);
-    box-shadow: inset 0 0 0 1px var(--image-outline);
   }
 
   .tweet-meta {

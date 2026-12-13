@@ -27,14 +27,24 @@ const iconImage = icon
   href={href}
   {...host ? { target: "_blank", rel: "noopener noreferrer" } : {}}
 >
-  {iconImage && <img src={iconImage.src} alt="" loading="lazy" />}
+  {
+    iconImage && (
+      <span class="rich-link__icon">
+        <img src={iconImage.src} alt="" loading="lazy" />
+      </span>
+    )
+  }
   <span class="rich-link__label"><slot /></span>
 
   {
     (title || description) && (
       <span class="rich-link__card" aria-hidden="true">
         <span class="rich-link__card-head">
-          {iconImage && <img src={iconImage.src} alt="" loading="lazy" />}
+          {iconImage && (
+            <span class="rich-link__icon">
+              <img src={iconImage.src} alt="" loading="lazy" />
+            </span>
+          )}
           {host}
         </span>
         {title && <span class="rich-link__card-title">{title}</span>}
@@ -52,16 +62,27 @@ const iconImage = icon
     color: var(--text);
   }
 
-  .rich-link img {
+  .rich-link__icon {
+    position: relative;
     display: inline-block;
-    inline-size: auto;
-    block-size: 1.08em;
     vertical-align: -0.2em;
     margin-inline-start: 0.14em;
     margin-inline-end: 0.3em;
     border-radius: 0.2em;
-    outline: 1px solid var(--image-outline);
-    outline-offset: -1px;
+    overflow: hidden;
+  }
+  .rich-link__icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
+  }
+  .rich-link__icon img {
+    display: block;
+    inline-size: auto;
+    block-size: 1.08em;
   }
 
   .rich-link__label {
@@ -127,10 +148,11 @@ const iconImage = icon
     color: var(--text-subtle);
   }
 
+  .rich-link__card-head .rich-link__icon {
+    margin: 0;
+  }
   .rich-link__card-head img {
     block-size: 14px;
-    vertical-align: baseline;
-    margin: 0;
   }
 
   .rich-link__card-title {

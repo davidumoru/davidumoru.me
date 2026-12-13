@@ -71,6 +71,7 @@ const films = [
   }
 
   .top-four__poster {
+    position: relative;
     display: block;
     aspect-ratio: 635 / 900;
     border-radius: var(--radius-sm);
@@ -78,16 +79,22 @@ const films = [
     background: var(--surface);
     box-shadow:
       0 0 0 2px transparent,
-      var(--shadow-sm),
-      inset 0 0 0 1px var(--image-outline);
+      var(--shadow-sm);
     transition: box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .top-four__poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
   }
   .top-four__item:hover .top-four__poster,
   .top-four__item:focus-visible .top-four__poster {
     box-shadow:
       0 0 0 2px var(--primary),
-      var(--shadow-sm),
-      inset 0 0 0 1px var(--image-outline);
+      var(--shadow-sm);
   }
   .top-four__poster img {
     inline-size: 100%;
