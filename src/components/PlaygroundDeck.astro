@@ -24,14 +24,7 @@ const marqueeClips = [...clips, ...clips];
       {
         clips.map((src, i) => (
           <div class="card" style={`--i:${i}`} data-hover-sound="hover">
-            <video
-              src={src}
-              autoplay
-              loop
-              muted
-              playsinline
-              preload="metadata"
-            />
+            <video src={src} loop muted playsinline preload="none" />
           </div>
         ))
       }
@@ -42,14 +35,7 @@ const marqueeClips = [...clips, ...clips];
         {
           marqueeClips.map((src) => (
             <div class="card">
-              <video
-                src={src}
-                autoplay
-                loop
-                muted
-                playsinline
-                preload="metadata"
-              />
+              <video src={src} loop muted playsinline preload="none" />
             </div>
           ))
         }
@@ -63,16 +49,30 @@ const marqueeClips = [...clips, ...clips];
     document.querySelectorAll<HTMLElement>(".deck").forEach((deck) => {
       if (deck.dataset.ready) return;
       deck.dataset.ready = "true";
-      const videos = deck.querySelectorAll("video");
+      const videos = [...deck.querySelectorAll("video")];
+      let inView = false;
+      const sync = () =>
+        videos.forEach((v) =>
+          inView && v.checkVisibility() ? v.play().catch(() => {}) : v.pause(),
+        );
       const io = new IntersectionObserver(
         ([entry]) => {
-          videos.forEach((v) =>
-            entry.isIntersecting ? v.play().catch(() => {}) : v.pause(),
-          );
+          inView = entry.isIntersecting;
+          sync();
         },
         { threshold: 0.1 },
       );
       io.observe(deck);
+      const mq = matchMedia("(max-width: 40rem)");
+      mq.addEventListener("change", sync);
+      document.addEventListener(
+        "astro:before-swap",
+        () => {
+          io.disconnect();
+          mq.removeEventListener("change", sync);
+        },
+        { once: true },
+      );
     });
   }
   setup();
