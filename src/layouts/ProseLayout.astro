@@ -68,27 +68,6 @@ const {
   </article>
 </BaseLayout>
 
-<style is:global>
-  .prose :is(h2, h3, h4) {
-    scroll-margin-block-start: var(--space-xl);
-  }
-  .prose > * + *:not(hr) {
-    margin-block-start: var(--space-md);
-  }
-  .prose > * + :is(h2, h3, h4) {
-    margin-block-start: var(--space-2xl);
-  }
-  .prose > :is(h2, h3, h4) + *:not(hr) {
-    margin-block-start: var(--space-sm);
-  }
-  .prose > * + :is(.code-tabs, table) {
-    margin-block-start: var(--space-xl);
-  }
-  .prose > :is(.code-tabs, table) + *:not(hr, h2, h3, h4) {
-    margin-block-start: var(--space-xl);
-  }
-</style>
-
 <style>
   .cover {
     margin-block-end: var(--space-3xl);
