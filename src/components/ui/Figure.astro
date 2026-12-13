@@ -9,7 +9,6 @@ interface Props {
   wide?: boolean;
   ratio?: string;
   width?: number;
-  height?: number;
   loading?: "lazy" | "eager";
   class?: string;
   transitionName?: string;
@@ -22,7 +21,6 @@ const {
   wide = false,
   ratio,
   width,
-  height,
   loading = "lazy",
   class: className,
   transitionName,
@@ -62,7 +60,6 @@ const frameStyle = transitionName
           src={src as string}
           alt={alt}
           width={width}
-          height={height}
           loading={loading}
           decoding="async"
           style={mediaStyle}
@@ -73,7 +70,6 @@ const frameStyle = transitionName
           src={src as ImageMetadata}
           alt={alt}
           width={width}
-          height={height}
           loading={loading}
           style={mediaStyle}
         />

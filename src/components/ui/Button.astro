@@ -1,37 +1,26 @@
 ---
 interface Props {
   variant?: "primary" | "secondary" | "ghost";
-  size?: "sm" | "md";
   type?: "button" | "submit" | "reset";
-  href?: string;
-  disabled?: boolean;
   class?: string;
   [key: string]: unknown;
 }
 
 const {
   variant = "primary",
-  size = "md",
   type = "button",
-  href,
-  disabled = false,
   class: className,
   ...rest
 } = Astro.props;
-
-const Tag = href ? "a" : "button";
 ---
 
-<Tag
-  class:list={["btn", `variant-${variant}`, `size-${size}`, className]}
-  type={href ? undefined : type}
-  href={href}
-  disabled={href ? undefined : disabled}
-  aria-disabled={href && disabled ? "true" : undefined}
+<button
+  class:list={["btn", `variant-${variant}`, className]}
+  type={type}
   {...rest}
 >
   <slot />
-</Tag>
+</button>
 
 <style>
   .btn {
@@ -55,11 +44,6 @@ const Tag = href ? "a" : "button";
       transform var(--duration-fast) var(--ease-out);
   }
 
-  .size-sm {
-    padding: var(--space-xs) var(--space-sm);
-    font-size: var(--fs-sm);
-  }
-
   .variant-primary {
     background: var(--text);
     color: var(--background);
@@ -79,14 +63,10 @@ const Tag = href ? "a" : "button";
   .btn:active {
     transform: scale(0.97);
   }
-  .btn:disabled,
-  .btn[aria-disabled="true"] {
+  .btn:disabled {
     opacity: 0.6;
     cursor: default;
     transform: none;
-  }
-  .btn[aria-disabled="true"] {
-    pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

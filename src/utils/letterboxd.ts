@@ -1,5 +1,3 @@
-import { TIME_ZONE } from "./date";
-
 const URL = "https://letterboxd.com/umoru/rss/";
 const OK_TTL = 10 * 60_000;
 const FAIL_TTL = 60_000;
@@ -79,29 +77,4 @@ function decode(value: string): string {
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&");
-}
-
-const dayIn = new Intl.DateTimeFormat("en-CA", {
-  timeZone: TIME_ZONE,
-  dateStyle: "short",
-});
-
-export function formatWatchStatus(watch: Watch, now = new Date()): string {
-  const verb = watch.rewatch ? "Rewatched" : "Watched";
-  if (!watch.watched) return verb;
-
-  const then = new Date(`${watch.watched}T12:00:00+01:00`);
-  if (dayIn.format(then) === dayIn.format(now)) return `${verb} today`;
-
-  const yesterday = new Date(now.getTime() - 86_400_000);
-  if (dayIn.format(then) === dayIn.format(yesterday))
-    return `${verb} yesterday`;
-
-  const days = Math.round((now.getTime() - then.getTime()) / 86_400_000);
-  if (days < 7) return `${verb} ${days} day${days === 1 ? "" : "s"} ago`;
-
-  const weeks = Math.round(days / 7);
-  if (weeks < 5) return `${verb} ${weeks} week${weeks === 1 ? "" : "s"} ago`;
-
-  return verb;
 }

@@ -2,23 +2,16 @@
 import { Icon } from "./ui/Icon/Icon.tsx";
 import Button from "./ui/Button.astro";
 
-interface Props {
-  heading?: string;
-  lead?: string;
-}
-
-const {
-  heading = "Subscribe",
-  lead = "Newsletter-only content, once in a while: project updates, finds from around the internet, and some personal notes.",
-} = Astro.props;
-
 const action =
   "https://buttondown.com/api/emails/embed-subscribe/notesfromdavid";
 ---
 
 <section class="subscribe">
-  <h2 class="title">{heading}</h2>
-  <p class="lead">{lead}</p>
+  <h2 class="title">Subscribe</h2>
+  <p class="lead">
+    Newsletter-only content, once in a while: project updates, finds from around
+    the internet, and some personal notes.
+  </p>
 
   <form class="form" action={action} method="post" data-subscribe>
     <div class="stack">
