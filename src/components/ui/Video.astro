@@ -1,0 +1,271 @@
+---
+import { getImage } from "astro:assets";
+import sharp from "sharp";
+import { Icon } from "./Icon/Icon.tsx";
+
+interface Props {
+  src: string;
+  poster: ImageMetadata;
+  label: string;
+  stage?: boolean;
+}
+
+const { src, poster, label, stage = false } = Astro.props;
+const hasCaption = Astro.slots.has("default");
+const posterImage = await getImage({ src: poster, format: "webp" });
+
+let lqip: string | undefined;
+const path = (poster as ImageMetadata & { fsPath?: string }).fsPath;
+if (path) {
+  try {
+    const buffer = await sharp(path)
+      .resize(24)
+      .webp({ quality: 40 })
+      .toBuffer();
+    lqip = `data:image/webp;base64,${buffer.toString("base64")}`;
+  } catch {
+    lqip = undefined;
+  }
+}
+---
+
+<figure class:list={["video", stage && "staged"]} data-video>
+  <div class="stage">
+    <div
+      class="screen"
+      data-blur={lqip ? "" : undefined}
+      style={`--ratio: ${poster.width} / ${poster.height}${lqip ? `; --lqip: url(${lqip})` : ""}`}
+    >
+      <video
+        class="media"
+        src={src}
+        poster={posterImage.src}
+        width={poster.width}
+        height={poster.height}
+        aria-label={label}
+        muted
+        loop
+        playsinline
+        preload="none"
+      >
+      </video>
+    </div>
+    <button
+      class="toggle round-button"
+      type="button"
+      aria-label="Play video"
+      data-paused="true"
+    >
+      <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+        <circle class="ring-fill" cx="18" cy="18" r="17.25" pathLength="1"
+        ></circle>
+      </svg>
+      <span class="when-playing">
+        <Icon name="pause" variant="fill" size={16} />
+      </span>
+      <span class="when-paused">
+        <Icon name="play" variant="fill" size={16} />
+      </span>
+    </button>
+  </div>
+  {
+    hasCaption && (
+      <figcaption class="caption">
+        <slot />
+      </figcaption>
+    )
+  }
+</figure>
+
+<noscript>
+  <style is:inline>
+    [data-video] [data-blur] .media {
+      opacity: 1 !important;
+    }
+  </style>
+</noscript>
+
+<script>
+  function setup() {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frames = new Set<number>();
+    const updates = new Map<Element, (visible: boolean) => void>();
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => updates.get(e.target)?.(e.isIntersecting)),
+      { threshold: 0.25 },
+    );
+
+    document.querySelectorAll<HTMLElement>("[data-video]").forEach((figure) => {
+      const video = figure.querySelector("video")!;
+      const button = figure.querySelector<HTMLButtonElement>(".toggle")!;
+      let frame = 0;
+
+      const reveal = () => video.classList.add("loaded");
+      if (video.readyState >= 2) reveal();
+      else {
+        video.addEventListener("loadeddata", reveal, { once: true });
+        const still = new Image();
+        still.src = video.poster;
+        still.decode().then(reveal, () => {});
+      }
+
+      const draw = () => {
+        const progress = video.duration
+          ? video.currentTime / video.duration
+          : 0;
+        button.style.setProperty("--progress", String(progress));
+      };
+      const tick = () => {
+        draw();
+        frames.delete(frame);
+        frame = requestAnimationFrame(tick);
+        frames.add(frame);
+      };
+      const sync = () => {
+        button.dataset.paused = String(video.paused);
+        button.ariaLabel = video.paused ? "Play video" : "Pause video";
+        cancelAnimationFrame(frame);
+        draw();
+        if (!video.paused) tick();
+      };
+
+      let held = reduce;
+      const play = () => video.play().catch(() => {});
+
+      video.addEventListener("play", sync);
+      video.addEventListener("pause", sync);
+      button.addEventListener("click", () => {
+        held = !video.paused;
+        held ? video.pause() : play();
+      });
+      updates.set(figure, (visible) => {
+        if (!visible) video.pause();
+        else if (!held) play();
+      });
+      observer.observe(figure);
+      sync();
+    });
+
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        observer.disconnect();
+        frames.forEach(cancelAnimationFrame);
+      },
+      { once: true },
+    );
+  }
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style>
+  .stage {
+    position: relative;
+  }
+  .staged .stage {
+    display: grid;
+    place-items: center;
+    padding: var(--space-2xl) var(--space-lg);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+    box-shadow: var(--shadow-border);
+  }
+
+  .screen {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+  .staged .screen {
+    --max-height: min(70svh, 36rem);
+    inline-size: min(100%, calc(var(--max-height) * var(--ratio)));
+    border-radius: 0;
+  }
+  .screen[data-blur]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--lqip);
+    background-size: cover;
+    background-position: center;
+    filter: blur(12px);
+    transform: scale(1.1);
+  }
+  .video:not(.staged) .screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
+  }
+  .media {
+    position: relative;
+    z-index: 1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+  [data-blur] .media:not(.loaded) {
+    opacity: 0;
+  }
+
+  .toggle {
+    position: absolute;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    inset-block-start: var(--space-sm);
+    inset-inline-end: var(--space-sm);
+    z-index: 3;
+    display: grid;
+    will-change: scale;
+  }
+  .toggle.round-button {
+    transition: scale var(--duration-fast) var(--ease-out);
+  }
+  .toggle.round-button:hover {
+    scale: 1;
+    color: var(--text-subtle);
+    box-shadow: var(--shadow-border);
+  }
+  .toggle.round-button:active {
+    scale: 0.92;
+  }
+  .staged .toggle {
+    inset-block-start: var(--space-md);
+    inset-inline-end: var(--space-md);
+  }
+  .toggle > span {
+    display: grid;
+    place-items: center;
+  }
+  .toggle :global(.icon) {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+  }
+  .toggle[data-paused="true"] .when-playing,
+  .toggle:not([data-paused="true"]) .when-paused {
+    display: none;
+  }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    rotate: -90deg;
+    pointer-events: none;
+  }
+  .ring-fill {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--progress, 0));
+    stroke-linecap: round;
+  }
+</style>
