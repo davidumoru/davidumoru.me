@@ -30,7 +30,13 @@ const iconImage = icon
   {
     iconImage && (
       <span class="rich-link__icon">
-        <img src={iconImage.src} alt="" loading="lazy" />
+        <img
+          src={iconImage.src}
+          alt=""
+          width={iconImage.attributes.width}
+          height={iconImage.attributes.height}
+          loading="lazy"
+        />
       </span>
     )
   }
@@ -42,7 +48,13 @@ const iconImage = icon
         <span class="rich-link__card-head">
           {iconImage && (
             <span class="rich-link__icon">
-              <img src={iconImage.src} alt="" loading="lazy" />
+              <img
+                src={iconImage.src}
+                alt=""
+                width={iconImage.attributes.width}
+                height={iconImage.attributes.height}
+                loading="lazy"
+              />
             </span>
           )}
           {host}
