@@ -1,14 +1,13 @@
 ---
 import CodeBlock from "../../components/ui/CodeBlock.astro";
-import { getCollection, render, type CollectionEntry } from "astro:content";
+import { render, type CollectionEntry } from "astro:content";
+import { getLiveLab } from "../../utils/collections";
 import LabLayout from "../../layouts/LabLayout.astro";
 import Pager from "../../components/ui/Pager.astro";
 import { Icon } from "../../components/ui/Icon/Icon.tsx";
 
 export async function getStaticPaths() {
-  const experiments = (
-    await getCollection("lab", (entry) => entry.data.status !== "draft")
-  ).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  const experiments = await getLiveLab();
 
   const toItem = (e: CollectionEntry<"lab"> | undefined) =>
     e ? { href: `/lab/${e.id}`, title: e.data.title } : undefined;

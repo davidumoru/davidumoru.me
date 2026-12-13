@@ -1,23 +1,13 @@
 ---
 import CodeBlock from "../../components/ui/CodeBlock.astro";
-import { getCollection, render, type CollectionEntry } from "astro:content";
-import type { WorkProject } from "../../content.config";
+import { render, type CollectionEntry } from "astro:content";
+import { getCaseStudies } from "../../utils/collections";
 import ProseLayout from "../../layouts/ProseLayout.astro";
 import Pager from "../../components/ui/Pager.astro";
 import Toc from "../../components/Toc.astro";
 
 export async function getStaticPaths() {
-  const studies = (
-    await getCollection(
-      "work",
-      (entry) =>
-        entry.data.status === "live" &&
-        entry.data.kind === "project" &&
-        entry.data.caseStudy,
-    )
-  )
-    .filter((entry): entry is WorkProject => entry.data.kind === "project")
-    .sort((a, b) => a.data.order - b.data.order);
+  const studies = await getCaseStudies();
 
   const toItem = (e: CollectionEntry<"work"> | undefined) =>
     e ? { href: `/work/${e.id}`, title: e.data.title } : undefined;

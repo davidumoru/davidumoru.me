@@ -4,7 +4,7 @@ import { render, type CollectionEntry } from "astro:content";
 import ProseLayout from "../../layouts/ProseLayout.astro";
 import Pager from "../../components/ui/Pager.astro";
 import Toc from "../../components/Toc.astro";
-import { getPublishedPosts } from "../../utils/posts";
+import { getPublishedPosts } from "../../utils/collections";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();

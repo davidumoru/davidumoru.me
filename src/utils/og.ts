@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import { getCaseStudies, getLiveLab, getPublishedPosts } from "./collections";
 
 export type OgRoute = {
   slug: string;
@@ -78,15 +79,9 @@ const STATIC: OgRoute[] = [
 export async function ogRoutes(): Promise<OgRoute[]> {
   const [pages, posts, lab, work] = await Promise.all([
     getCollection("pages"),
-    getCollection("posts", (e) => e.data.status !== "draft"),
-    getCollection("lab", (e) => e.data.status === "live"),
-    getCollection(
-      "work",
-      (e) =>
-        e.data.status === "live" &&
-        e.data.kind === "project" &&
-        e.data.caseStudy,
-    ),
+    getPublishedPosts(),
+    getLiveLab(),
+    getCaseStudies(),
   ]);
 
   return [

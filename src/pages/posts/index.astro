@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import PostList from "../../components/PostList.astro";
-import { getPosts } from "../../utils/posts";
+import { getPosts } from "../../utils/collections";
 
 const description = "Writing on design, code, and whatever else is on my mind.";
 const [drafts, live] = await Promise.all([getPosts("draft"), getPosts("live")]);

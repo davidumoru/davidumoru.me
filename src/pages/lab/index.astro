@@ -1,14 +1,12 @@
 ---
-import { getCollection } from "astro:content";
+import { getLiveLab } from "../../utils/collections";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import LabCard from "../../components/LabCard.astro";
 
 const description = "Experiments in motion, interaction, and interface craft.";
 
-const experiments = (
-  await getCollection("lab", (entry) => entry.data.status === "live")
-).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const experiments = await getLiveLab();
 ---
 
 <BaseLayout title="Lab" description={description}>
