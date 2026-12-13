@@ -76,17 +76,21 @@ if (Astro.request.method === "POST") {
     return Astro.redirect(`/mixtape?error=${problems[0]}`);
   }
 
-  await turso.execute({
-    sql: `INSERT INTO Mixtape (title, from_name, shell, tracks, created_at)
-          VALUES (?, ?, ?, ?, ?)`,
-    args: [
-      title,
-      from,
-      shell,
-      JSON.stringify(tracks),
-      new Date().toISOString(),
-    ],
-  });
+  try {
+    await turso.execute({
+      sql: `INSERT INTO Mixtape (title, from_name, shell, tracks, created_at)
+            VALUES (?, ?, ?, ?, ?)`,
+      args: [
+        title,
+        from,
+        shell,
+        JSON.stringify(tracks),
+        new Date().toISOString(),
+      ],
+    });
+  } catch {
+    return Astro.redirect("/mixtape?error=unavailable");
+  }
 
   return Astro.redirect("/mixtape?success=tape_saved");
 }
@@ -286,8 +290,15 @@ const invalid = new Set(
       <input type="hidden" name="tracks" value="[]" data-tracks />
 
       <div class="tape-form__foot">
+        {
+          invalid.has("unavailable") && (
+            <p class="tape-form__error" role="alert">
+              Your tape did not save. Try again in a moment.
+            </p>
+          )
+        }
         <Button type="submit" variant="primary">
-          Leave it for the next person
+          <span data-submit-label>Leave it for the next person</span>
           <Icon
             name="arrowRight"
             variant="bold"
@@ -308,12 +319,16 @@ const invalid = new Set(
     url?: string;
   };
 
-  async function search(q: string): Promise<Pick[] | null> {
+  async function search(
+    q: string,
+    signal: AbortSignal,
+  ): Promise<Pick[] | null> {
     const needle = q.trim();
     if (!needle) return [];
     try {
       const res = await fetch(
         `/api/mixtape-search?q=${encodeURIComponent(needle)}`,
+        { signal },
       );
       if (!res.ok) return null;
       return (await res.json()) as Pick[];
@@ -364,6 +379,7 @@ const invalid = new Set(
     let found: Pick[] = [];
     let active = -1;
     let timer = 0;
+    let pending: AbortController | null = null;
 
     function renderPicks() {
       list.innerHTML = "";
@@ -426,6 +442,7 @@ const invalid = new Set(
     }
 
     function close() {
+      pending?.abort();
       results.style.maxBlockSize = "";
       results.hidden = true;
       input.setAttribute("aria-expanded", "false");
@@ -453,7 +470,11 @@ const invalid = new Set(
     }
 
     async function run(q: string) {
-      const result = await search(q);
+      pending?.abort();
+      const request = new AbortController();
+      pending = request;
+      const result = await search(q, request.signal);
+      if (request.signal.aborted) return;
       results.innerHTML = "";
 
       if (!result) {
@@ -558,6 +579,13 @@ const invalid = new Set(
         tracksInput.value = JSON.stringify(
           picks.map(({ title, artist, url }) => ({ title, artist, url })),
         );
+      }
+
+      const button = form.querySelector<HTMLButtonElement>('[type="submit"]');
+      const label = button?.querySelector("[data-submit-label]");
+      if (button && label) {
+        button.disabled = true;
+        label.textContent = "Saving…";
       }
     });
 
@@ -1044,5 +1072,10 @@ const invalid = new Set(
     align-items: center;
     gap: var(--space-md);
     flex-wrap: wrap;
+  }
+  .tape-form__error {
+    flex-basis: 100%;
+    font-size: var(--fs-sm);
+    color: var(--red-11);
   }
 </style>
