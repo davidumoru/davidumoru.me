@@ -72,11 +72,16 @@ const { entries } = Astro.props;
   }
 
   a.band {
+    --hover-brightness: 1.02;
     transition: filter var(--duration-fast) var(--ease-out);
+  }
+
+  :global(.dark) a.band {
+    --hover-brightness: 1.05;
   }
 
   a.band:hover,
   a.band:focus-visible {
-    filter: brightness(1.05);
+    filter: brightness(var(--hover-brightness));
   }
 </style>
