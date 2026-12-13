@@ -1,10 +1,9 @@
 ---
 title: Poster
-cover: ./poster.jpeg
-coverAlt: The Poster studio with a generated colour-grid sheet on the canvas
-kind: project
+kind: play
 description: Generates printable poster art in the browser. Pick a palette or upload an image, choose a layout, and export at print resolution.
 url: https://poster.davidumoru.me
 year: 2026
-order: 6
+color: cyan
+order: 4
 ---
