@@ -23,10 +23,7 @@ const {
 } = Astro.props;
 
 const clock = localClock();
-const hourRot =
-  ((clock.hour % 12) + clock.minute / 60 + clock.second / 3600) * 30;
-const minuteRot = (clock.minute + clock.second / 60) * 6;
-const secondRot = clock.second * 6;
+const elapsed = (clock.hour % 12) * 3600 + clock.minute * 60 + clock.second;
 const ticks = Array.from({ length: 60 }, (_, i) => i);
 
 const WEATHER_ICON: Record<WeatherIcon, IconName> = {
@@ -47,7 +44,7 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
     <NowPlaying track={track} pending={pending} />
   </div>
 
-  <div class="bento__tile bento__clock">
+  <div class="bento__tile bento__clock" style={`--elapsed: ${elapsed}s`}>
     <svg class="bento__face" viewBox="0 0 100 100" aria-hidden="true">
       {
         ticks.map((i) => (
@@ -61,23 +58,40 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
           />
         ))
       }
-      <g class="bento__hand bento__hand--hour" style={`--rot: ${hourRot}deg`}>
+      <g class="bento__hand bento__hand--hour">
         <line x1="50" y1="50" x2="50" y2="30"></line>
       </g>
-      <g
-        class="bento__hand bento__hand--minute"
-        style={`--rot: ${minuteRot}deg`}
-      >
+      <g class="bento__hand bento__hand--minute">
         <line x1="50" y1="50" x2="50" y2="18"></line>
       </g>
-      <g
-        class="bento__hand bento__hand--second"
-        style={`--rot: ${secondRot}deg`}
-      >
+      <g class="bento__hand bento__hand--second">
         <line x1="50" y1="56" x2="50" y2="14"></line>
       </g>
       <circle class="bento__hub" cx="50" cy="50" r="2.4"></circle>
     </svg>
+    <script is:inline>
+      {
+        const parts = Object.fromEntries(
+          new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Africa/Lagos",
+            hour: "numeric",
+            minute: "numeric",
+            second: "numeric",
+            hourCycle: "h23",
+          })
+            .formatToParts()
+            .map((part) => [part.type, Number(part.value)]),
+        );
+        const ms =
+          ((parts.hour % 12) * 3600 + parts.minute * 60 + parts.second) * 1000 +
+          (Date.now() % 1000);
+        document.querySelectorAll(".bento__hand").forEach((hand) =>
+          hand.getAnimations().forEach((animation) => {
+            animation.currentTime = ms + animation.effect.getTiming().delay;
+          }),
+        );
+      }
+    </script>
   </div>
 
   <div
@@ -287,7 +301,24 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
   .bento__hand {
     transform-box: view-box;
     transform-origin: 50px 50px;
-    transform: rotate(var(--rot, 0deg));
+    animation: bento-spin var(--period) linear infinite;
+    animation-delay: calc(var(--elapsed) * -1);
+  }
+  .bento__hand--hour {
+    --period: 43200s;
+  }
+  .bento__hand--minute {
+    --period: 3600s;
+  }
+  .bento__hand--second {
+    --period: 60s;
+    animation-timing-function: steps(60);
+  }
+
+  @keyframes bento-spin {
+    to {
+      rotate: 1turn;
+    }
   }
   .bento__hand line {
     stroke: currentColor;
@@ -334,51 +365,12 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .bento__hand {
+      animation-duration: var(--period) !important;
+      animation-iteration-count: infinite !important;
+    }
     .bento__hand--second {
       display: none;
     }
   }
 </style>
-
-<script>
-  import { localClock } from "../../utils/date";
-
-  let timer = 0;
-  let bound = false;
-
-  function setRot(root: Element, sel: string, deg: number) {
-    const el = root.querySelector<HTMLElement>(sel);
-    if (el) el.style.setProperty("--rot", `${deg}deg`);
-  }
-
-  function paint(root: Element) {
-    const c = localClock();
-    const hour = (c.hour % 12) + c.minute / 60 + c.second / 3600;
-    setRot(root, ".bento__hand--hour", hour * 30);
-    setRot(root, ".bento__hand--minute", (c.minute + c.second / 60) * 6);
-    setRot(root, ".bento__hand--second", c.second * 6);
-  }
-
-  function loop() {
-    const clocks = document.querySelectorAll(".bento__clock");
-    if (!clocks.length) return;
-    clocks.forEach(paint);
-    timer = window.setTimeout(loop, 1000 - (Date.now() % 1000));
-  }
-
-  function start() {
-    clearTimeout(timer);
-    if (document.hidden) return;
-    loop();
-  }
-
-  function bind() {
-    start();
-    if (bound) return;
-    bound = true;
-    document.addEventListener("visibilitychange", start);
-  }
-
-  document.addEventListener("astro:page-load", bind);
-  document.addEventListener("astro:before-swap", () => clearTimeout(timer));
-</script>
