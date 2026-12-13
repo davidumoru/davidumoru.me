@@ -46,7 +46,7 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
         </a>
       ) : (
         <span class="recently-watched__feature">
-          <span class="recently-watched__poster recently-watched__bone" />
+          <span class="recently-watched__poster recently-watched__bone skeleton" />
         </span>
       )
     }
@@ -65,7 +65,7 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
         <span
           class:list={[
             "recently-watched__title",
-            pending && "recently-watched__bone",
+            pending && "recently-watched__bone skeleton",
           ]}
         >
           {featured?.title}
@@ -97,7 +97,7 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
         </span>
       ) : (
         pending && (
-          <span class="recently-watched__bone recently-watched__rating-bone" />
+          <span class="recently-watched__bone recently-watched__rating-bone skeleton" />
         )
       )
     }
@@ -106,7 +106,7 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
       {
         pending
           ? stars.map(() => (
-              <span class="recently-watched__thumb recently-watched__bone" />
+              <span class="recently-watched__thumb recently-watched__bone skeleton" />
             ))
           : rest.map((watch) => (
               <a
@@ -147,7 +147,7 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
 
 <style>
   .recently-watched {
-    --rw-pad: 0.375rem;
+    --rw-pad: var(--tray-inset);
     --rw-poster: 9rem;
     --rw-tray: var(--surface-hover);
     --rw-card: var(--background);
@@ -279,8 +279,6 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
   }
   .recently-watched__thumb:focus-visible,
   a.recently-watched__title:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
 
@@ -302,14 +300,7 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
     display: block;
     border-radius: var(--radius-sm);
     background-color: var(--rw-bone);
-    background-image: linear-gradient(
-      100deg,
-      transparent 40%,
-      var(--rw-bone-shine) 50%,
-      transparent 60%
-    );
-    background-size: 300% 100%;
-    animation: recently-watched-sweep 1.6s ease-in-out infinite;
+    --skeleton-shine: var(--rw-bone-shine);
   }
   .recently-watched__title.recently-watched__bone {
     inline-size: 14ch;
@@ -319,15 +310,6 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
   .recently-watched__rating-bone {
     inline-size: calc(5 * 16px + 4 * 0.125rem);
     block-size: 16px;
-  }
-
-  @keyframes recently-watched-sweep {
-    from {
-      background-position: 150% 0;
-    }
-    to {
-      background-position: -50% 0;
-    }
   }
 
   .recently-watched[data-compact] {
@@ -366,15 +348,6 @@ const stars = Array.from({ length: 5 }, (_, i) => i);
   }
   .recently-watched[data-compact] .recently-watched__source {
     padding-inline-start: var(--space-xs);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .recently-watched__bone {
-      animation: none;
-    }
-    .recently-watched__thumb {
-      transition: none;
-    }
   }
 
   @media (hover: hover) and (pointer: fine) {

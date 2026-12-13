@@ -47,8 +47,6 @@ const marqueeClips = [...clips, ...clips];
 <script>
   function setup() {
     document.querySelectorAll<HTMLElement>(".deck").forEach((deck) => {
-      if (deck.dataset.ready) return;
-      deck.dataset.ready = "true";
       const videos = [...deck.querySelectorAll("video")];
       let inView = false;
       const sync = () =>
@@ -75,7 +73,6 @@ const marqueeClips = [...clips, ...clips];
       );
     });
   }
-  setup();
   document.addEventListener("astro:page-load", setup);
 </script>
 

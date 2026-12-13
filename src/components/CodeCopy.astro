@@ -15,96 +15,60 @@ import { Icon } from "./ui/Icon/Icon.tsx";
   import { play } from "../utils/sound";
 
   function setup() {
-    const tpl = document.querySelector<HTMLTemplateElement>(
+    const template = document.querySelector<HTMLTemplateElement>(
       "[data-code-copy-template]",
-    );
-    const template = tpl?.content.firstElementChild;
+    )?.content.firstElementChild;
     if (!template) return;
-
-    function attach(
-      parent: HTMLElement,
-      getCode: () => string | null | undefined,
-    ) {
-      const button = template!.cloneNode(true) as HTMLButtonElement;
-      parent.appendChild(button);
-
-      let timer = 0;
-      button.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(getCode() ?? "");
-          play("copy");
-          button.classList.add("copied");
-          window.clearTimeout(timer);
-          timer = window.setTimeout(() => {
-            button.classList.remove("copied");
-          }, 1500);
-        } catch {}
-      });
-      return button;
-    }
-
-    document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
-      if (pre.dataset.copyReady || pre.closest(".code-tabs")) return;
-      pre.dataset.copyReady = "true";
-
-      const wrapper = document.createElement("div");
-      wrapper.className = "code-block";
-      pre.replaceWith(wrapper);
-      wrapper.appendChild(pre);
-
-      attach(wrapper, () => pre.querySelector("code")?.textContent);
-    });
 
     document.querySelectorAll<HTMLElement>(".code-tabs").forEach((root) => {
       const head = root.querySelector<HTMLElement>(".code-tabs-head");
-      if (!head || root.dataset.copyReady) return;
-      root.dataset.copyReady = "true";
+      if (!head) return;
 
-      const button = attach(
-        head,
-        () =>
-          root.querySelector(".code-tabs-panel:not([hidden]) code")
-            ?.textContent,
-      );
+      const button = template.cloneNode(true) as HTMLButtonElement;
+      head.appendChild(button);
+
+      let timer = 0;
+      button.addEventListener("click", async () => {
+        const code = root.querySelector(".code-tabs-panel:not([hidden]) code");
+        try {
+          await navigator.clipboard.writeText(code?.textContent ?? "");
+          play("copy");
+          button.classList.add("copied");
+          window.clearTimeout(timer);
+          timer = window.setTimeout(
+            () => button.classList.remove("copied"),
+            1500,
+          );
+        } catch {}
+      });
       root.addEventListener("code-tabs:change", () => {
         button.classList.remove("copied");
       });
     });
   }
 
-  setup();
   document.addEventListener("astro:page-load", setup);
 </script>
 
 <style is:global>
-  .code-block {
-    position: relative;
-  }
   .code-copy {
-    position: absolute;
-    inset-block-start: var(--space-sm);
-    inset-inline-end: var(--space-sm);
     display: inline-grid;
     place-items: center;
+    flex-shrink: 0;
     inline-size: var(--space-xl);
     block-size: var(--space-xl);
     padding: 0;
     border: none;
-    border-radius: calc(var(--radius-xl) - var(--space-sm));
-    background: var(--surface);
+    border-radius: var(--ct-radius);
+    background: transparent;
     color: var(--text-subtle);
     cursor: pointer;
-    opacity: 0;
     transition:
-      opacity var(--duration-fast) var(--ease-out),
+      background var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out);
   }
-  .code-block:hover .code-copy,
-  .code-copy:focus-visible {
-    opacity: 1;
-  }
   .code-copy.copied {
-    opacity: 1;
+    color: var(--text);
   }
 
   .code-copy:active {
@@ -142,15 +106,9 @@ import { Icon } from "./ui/Icon/Icon.tsx";
     filter: blur(0);
   }
 
-  @media (hover: none) {
-    .code-copy {
-      opacity: 1;
-    }
-  }
-
   @media (hover: hover) and (pointer: fine) {
-    .code-copy:hover,
-    .code-copy.copied {
+    .code-copy:hover {
+      background: var(--surface-hover);
       color: var(--text);
     }
   }

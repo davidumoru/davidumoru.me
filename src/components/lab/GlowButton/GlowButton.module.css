@@ -83,6 +83,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ring {
     transition: opacity var(--duration-normal) var(--ease-out);
+    transition-duration: var(--duration-normal) !important;
   }
 
   .button:hover .ring,

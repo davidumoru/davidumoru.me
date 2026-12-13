@@ -148,17 +148,6 @@ const notYetCount = uniqueCountries.length - visitedCount;
   let resizeHandler: (() => void) | null = null;
   let dismissHandler: ((event: MouseEvent) => void) | null = null;
 
-  function setAttr(
-    elements: Iterable<Element>,
-    name: string,
-    value: string | null,
-  ) {
-    for (const element of elements) {
-      if (value === null) element.removeAttribute(name);
-      else element.setAttribute(name, value);
-    }
-  }
-
   function initTravelMap() {
     const container = document.querySelector<HTMLElement>(
       ".travel-map__container",
@@ -175,13 +164,9 @@ const notYetCount = uniqueCountries.length - visitedCount;
     }
 
     const svg = container.querySelector<SVGSVGElement>(".travel-map__svg");
-    const countries = container.querySelectorAll<SVGPathElement>(
-      ".travel-map__country",
-    );
     const highlight = container.querySelector<SVGPathElement>(
       ".travel-map__highlight",
     );
-    const legendItems = document.querySelectorAll(".travel-map__legend-item");
     const tooltip = container.querySelector<HTMLElement>(
       ".travel-map__tooltip",
     );
@@ -260,49 +245,23 @@ const notYetCount = uniqueCountries.length - visitedCount;
     };
     document.addEventListener("click", dismissHandler);
 
-    for (const country of countries) {
-      country.addEventListener("mouseenter", (event) => {
-        showTooltip(country, event as MouseEvent);
-      });
-      country.addEventListener("mousemove", (event) => {
-        positionTooltip(event as MouseEvent);
-      });
-      country.addEventListener("mouseleave", hideTooltip);
-      country.addEventListener("click", (event) => {
-        showTooltip(country, event as MouseEvent);
-      });
-    }
-
-    svg.addEventListener("mouseleave", hideTooltip);
-
-    for (const item of legendItems) {
-      item.addEventListener("mouseover", () => {
-        const hoveredType = item.getAttribute("data-type");
-        const isVisited = hoveredType === "visited";
-
-        setAttr(countries, "data-dimmed", "true");
-
-        for (const country of countries) {
-          const visited = country.getAttribute("data-visited") === "true";
-          if (visited === isVisited) {
-            country.removeAttribute("data-dimmed");
-            country.setAttribute("data-hovered", "true");
-          }
-        }
-
-        for (const legendItem of legendItems) {
-          if (legendItem.getAttribute("data-type") !== hoveredType) {
-            legendItem.setAttribute("data-dimmed", "true");
-          }
-        }
-      });
-
-      item.addEventListener("mouseout", () => {
-        setAttr(countries, "data-dimmed", null);
-        setAttr(countries, "data-hovered", null);
-        setAttr(legendItems, "data-dimmed", null);
-      });
-    }
+    mapSvg.addEventListener("mouseover", (event) => {
+      const country = (event.target as Element).closest<SVGPathElement>(
+        ".travel-map__country",
+      );
+      if (country) showTooltip(country, event);
+      else hideTooltip();
+    });
+    mapSvg.addEventListener("mousemove", (event) => {
+      if (mapTooltip.dataset.visible) positionTooltip(event);
+    });
+    mapSvg.addEventListener("click", (event) => {
+      const country = (event.target as Element).closest<SVGPathElement>(
+        ".travel-map__country",
+      );
+      if (country) showTooltip(country, event);
+    });
+    mapSvg.addEventListener("mouseleave", hideTooltip);
   }
 
   document.addEventListener("astro:page-load", initTravelMap);
@@ -351,12 +310,18 @@ const notYetCount = uniqueCountries.length - visitedCount;
     transition: opacity var(--duration-normal) var(--ease-out);
   }
 
-  .travel-map__country[data-hovered="true"] {
+  .travel-map__container:has([data-type="visited"]:hover)
+    .travel-map__country[data-visited="true"],
+  .travel-map__container:has([data-type="unvisited"]:hover)
+    .travel-map__country[data-visited="false"] {
     stroke: var(--text);
     stroke-width: 2;
   }
 
-  .travel-map__country[data-dimmed="true"] {
+  .travel-map__container:has([data-type="visited"]:hover)
+    .travel-map__country[data-visited="false"],
+  .travel-map__container:has([data-type="unvisited"]:hover)
+    .travel-map__country[data-visited="true"] {
     opacity: 0.2;
   }
 
@@ -391,7 +356,8 @@ const notYetCount = uniqueCountries.length - visitedCount;
     transition: opacity var(--duration-normal) var(--ease-out);
   }
 
-  .travel-map__legend-item[data-dimmed="true"] {
+  .travel-map__legend:has(.travel-map__legend-item:hover)
+    .travel-map__legend-item:not(:hover) {
     opacity: 0.3;
   }
 

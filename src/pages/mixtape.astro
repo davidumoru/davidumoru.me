@@ -62,7 +62,8 @@ if (Astro.request.method === "POST") {
         .map((track) => ({
           title: String(track.title).slice(0, 120),
           artist: String(track.artist).slice(0, 120),
-          url: typeof track.url === "string" ? track.url.slice(0, 200) : undefined,
+          url:
+            typeof track.url === "string" ? track.url.slice(0, 200) : undefined,
         }));
     }
   } catch {}
@@ -162,7 +163,6 @@ const invalid = new Set(
       from={current?.from ?? "no one yet"}
       shell={current?.shell ?? "graphite"}
     />
-
   </section>
 
   {
@@ -219,7 +219,11 @@ const invalid = new Set(
             aria-describedby="err-title"
             aria-invalid={invalid.has("title") ? "true" : undefined}
           />
-          <span class="field__error" id="err-title" hidden={!invalid.has("title")}>
+          <span
+            class="field__error"
+            id="err-title"
+            hidden={!invalid.has("title")}
+          >
             Add a title.
           </span>
         </label>
@@ -233,7 +237,11 @@ const invalid = new Set(
             aria-describedby="err-from"
             aria-invalid={invalid.has("from") ? "true" : undefined}
           />
-          <span class="field__error" id="err-from" hidden={!invalid.has("from")}>
+          <span
+            class="field__error"
+            id="err-from"
+            hidden={!invalid.has("from")}
+          >
             Add your name.
           </span>
         </label>
@@ -242,18 +250,20 @@ const invalid = new Set(
       <fieldset class="shells">
         <legend class="field__label">Shell</legend>
         <div class="shells__row">
-          {SHELLS.map((option, i) => (
-            <label class="shell">
-              <input
-                type="radio"
-                name="shell"
-                value={option.id}
-                checked={i === 0}
-              />
-              <span class="shell__swatch" data-shell={option.id} />
-              <span class="sr-only">{option.label}</span>
-            </label>
-          ))}
+          {
+            SHELLS.map((option, i) => (
+              <label class="shell">
+                <input
+                  type="radio"
+                  name="shell"
+                  value={option.id}
+                  checked={i === 0}
+                />
+                <span class="shell__swatch" data-shell={option.id} />
+                <span class="sr-only">{option.label}</span>
+              </label>
+            ))
+          }
         </div>
       </fieldset>
 
@@ -275,7 +285,11 @@ const invalid = new Set(
             />
             <ul class="results" id="track-results" role="listbox" hidden></ul>
           </div>
-          <span class="field__error" id="err-tracks" hidden={!invalid.has("tracks")}>
+          <span
+            class="field__error"
+            id="err-tracks"
+            hidden={!invalid.has("tracks")}
+          >
             Add at least one song.
           </span>
         </label>
@@ -285,7 +299,13 @@ const invalid = new Set(
 
       <div class="honeypot" aria-hidden="true">
         <label for="special">Leave this empty</label>
-        <input id="special" type="text" name="special" tabindex="-1" autocomplete="off" />
+        <input
+          id="special"
+          type="text"
+          name="special"
+          tabindex="-1"
+          autocomplete="off"
+        />
       </div>
       <input type="hidden" name="tracks" value="[]" data-tracks />
 
@@ -346,8 +366,7 @@ const invalid = new Set(
 
   function bindTape() {
     const form = document.querySelector<HTMLFormElement>("[data-tape]");
-    if (!form || form.dataset.ready) return;
-    form.dataset.ready = "true";
+    if (!form) return;
 
     const MAX = Number.parseInt(form.dataset.max ?? "8", 10);
 
@@ -606,17 +625,12 @@ const invalid = new Set(
     document
       .querySelectorAll<HTMLButtonElement>("[data-dismiss]")
       .forEach((button) => {
-        if (button.dataset.ready) return;
-        button.dataset.ready = "true";
         button.addEventListener("click", () =>
           button.closest(".tape-saved")?.remove(),
         );
       });
   }
 
-  bindTape();
-  bindDismiss();
-  stripFlashParams();
   document.addEventListener("astro:page-load", () => {
     bindTape();
     bindDismiss();
@@ -648,7 +662,6 @@ const invalid = new Set(
     gap: var(--space-md);
     margin-block-start: var(--space-2xl);
   }
-
 
   .tape-empty {
     margin-block-start: var(--space-2xl);
@@ -762,7 +775,6 @@ const invalid = new Set(
     font-size: var(--fs-sm);
     color: var(--text-muted);
   }
-
 
   input,
   textarea {
@@ -884,7 +896,8 @@ const invalid = new Set(
     border-radius: var(--radius-lg);
     font-size: var(--fs-sm);
     background: color-mix(in oklch, var(--green-9) 10%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--green-9) 30%, transparent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklch, var(--green-9) 30%, transparent);
     color: var(--green-11);
   }
   .tape-saved :global(.icon) {
@@ -907,10 +920,6 @@ const invalid = new Set(
   }
   .tape-saved__dismiss :global(.icon) {
     transition: scale var(--duration-fast) var(--ease-out);
-  }
-  .tape-saved__dismiss:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
   }
 
   .honeypot {
@@ -1042,10 +1051,6 @@ const invalid = new Set(
     line-height: 1;
     cursor: pointer;
     transition: color var(--duration-fast) var(--ease-out);
-  }
-  :global(.pick__remove:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
   }
 
   @media (hover: hover) and (pointer: fine) {

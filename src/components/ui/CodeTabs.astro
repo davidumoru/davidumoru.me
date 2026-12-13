@@ -65,6 +65,7 @@ const iconFor = (file: File) => file.icon ?? codeIcon(file.lang);
               code={file.code.trim()}
               lang={file.lang}
               themes={{ light: "github-light", dark: "github-dark" }}
+              defaultColor="light-dark()"
             />
           </div>
         ))}
@@ -78,9 +79,6 @@ const iconFor = (file: File) => file.icon ?? codeIcon(file.lang);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     document.querySelectorAll<HTMLElement>(".code-tabs").forEach((root) => {
-      if (root.dataset.ready) return;
-      root.dataset.ready = "true";
-
       const bar = root.querySelector<HTMLElement>(".code-tabs-bar");
       const pill = root.querySelector<HTMLElement>(".code-tabs-pill");
       const tabs = [...root.querySelectorAll<HTMLButtonElement>(".code-tab")];
@@ -145,7 +143,6 @@ const iconFor = (file: File) => file.icon ?? codeIcon(file.lang);
     });
   }
 
-  setup();
   document.addEventListener("astro:page-load", setup);
 </script>
 
@@ -184,11 +181,5 @@ const iconFor = (file: File) => file.icon ?? codeIcon(file.lang);
 
   .code-tabs-panel[hidden] {
     display: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .code-tabs-pill {
-      transition: none;
-    }
   }
 </style>

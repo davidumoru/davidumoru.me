@@ -158,13 +158,6 @@ const albums = COMING_SOON ? [] : await getAlbums();
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .row,
-    .card {
-      transition: none;
-    }
-  }
-
   .soon {
     display: flex;
     flex-direction: column;
@@ -242,12 +235,6 @@ const albums = COMING_SOON ? [] : await getAlbums();
       rotate: 0deg;
       translate: 0 -0.25rem;
       scale: 1.04;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .soon__frame {
-      transition: none;
     }
   }
 

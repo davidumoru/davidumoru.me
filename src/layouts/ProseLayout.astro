@@ -81,10 +81,10 @@ const {
   .prose > :is(h2, h3, h4) + *:not(hr) {
     margin-block-start: var(--space-sm);
   }
-  .prose > * + :is(pre, .code-block, .code-tabs, table) {
+  .prose > * + :is(.code-tabs, table) {
     margin-block-start: var(--space-xl);
   }
-  .prose > :is(pre, .code-block, .code-tabs, table) + *:not(hr, h2, h3, h4) {
+  .prose > :is(.code-tabs, table) + *:not(hr, h2, h3, h4) {
     margin-block-start: var(--space-xl);
   }
 </style>

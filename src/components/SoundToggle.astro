@@ -4,97 +4,62 @@ import { Icon } from "./ui/Icon/Icon.tsx";
 
 <button
   id="soundToggle"
-  class="sound-toggle"
+  class="sound-toggle round-button"
   type="button"
   aria-pressed="false"
   aria-label="Toggle interface sound"
   data-silent
 >
-  <span class="when-on"
-    ><Icon name="speakerSimpleHigh" size={16} /></span
-  >
-  <span class="when-off"
-    ><Icon name="speakerSimpleSlash" size={16} /></span
-  >
+  <span class="when-on"><Icon name="speakerSimpleHigh" size={16} /></span>
+  <span class="when-off"><Icon name="speakerSimpleSlash" size={16} /></span>
 </button>
 
 <script>
   import { play, isEnabled, toggle, prime } from "../utils/sound";
 
-  if (!(window as any).__soundUnlockBound) {
-    (window as any).__soundUnlockBound = true;
-    const unlock = () => {
-      prime();
-      window.removeEventListener("pointerdown", unlock, true);
-      window.removeEventListener("keydown", unlock, true);
-    };
-    window.addEventListener("pointerdown", unlock, true);
-    window.addEventListener("keydown", unlock, true);
-  }
+  const unlock = () => {
+    prime();
+    window.removeEventListener("pointerdown", unlock, true);
+    window.removeEventListener("keydown", unlock, true);
+  };
+  window.addEventListener("pointerdown", unlock, true);
+  window.addEventListener("keydown", unlock, true);
 
   const INTERACTIVE = "a[href], button, [role='button'], summary";
   const HOVERABLE = "a[href], [data-hover-sound]";
 
-  if (!(window as any).__soundClickBound) {
-    (window as any).__soundClickBound = true;
-    document.addEventListener("click", (event) => {
-      const el = (event.target as HTMLElement).closest<HTMLElement>(
-        INTERACTIVE,
-      );
-      if (!el || el.closest("[data-silent]")) return;
-      play(el.dataset.sound || "click");
-    });
-  }
+  document.addEventListener("click", (event) => {
+    const el = (event.target as HTMLElement).closest<HTMLElement>(INTERACTIVE);
+    if (!el || el.closest("[data-silent]")) return;
+    play(el.dataset.sound || "click");
+  });
 
-  if (!(window as any).__soundHoverBound) {
-    (window as any).__soundHoverBound = true;
-    let current: HTMLElement | null = null;
-    document.addEventListener("mouseover", (event) => {
-      const el = (event.target as HTMLElement).closest<HTMLElement>(HOVERABLE);
-      if (el === current) return;
-      current = el;
-      if (!el || el.closest("[data-silent]")) return;
-      play(el.dataset.hoverSound || "hover");
-    });
-  }
+  let hovered: HTMLElement | null = null;
+  document.addEventListener("mouseover", (event) => {
+    const el = (event.target as HTMLElement).closest<HTMLElement>(HOVERABLE);
+    if (el === hovered) return;
+    hovered = el;
+    if (!el || el.closest("[data-silent]")) return;
+    play(el.dataset.hoverSound || "hover");
+  });
 
   function setupToggle() {
     const btn = document.getElementById("soundToggle");
-    if (!btn || btn.dataset.ready) return;
-    btn.dataset.ready = "true";
+    if (!btn) return;
     btn.setAttribute("aria-pressed", String(isEnabled()));
     btn.addEventListener("click", () => {
       btn.setAttribute("aria-pressed", String(toggle()));
     });
   }
 
-  setupToggle();
   document.addEventListener("astro:page-load", setupToggle);
 </script>
 
 <style>
   .sound-toggle {
     display: none;
-    place-items: center;
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: var(--surface);
-    box-shadow: var(--shadow-border);
-    color: var(--text-subtle);
-    cursor: pointer;
-    transition:
-      color var(--duration-fast) var(--ease-out),
-      scale var(--duration-fast) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out);
   }
 
-  .sound-toggle:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
   .when-on,
   .when-off {
     grid-area: 1 / 1;
@@ -123,22 +88,5 @@ import { Icon } from "./ui/Icon/Icon.tsx";
     .sound-toggle {
       display: inline-grid;
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sound-toggle {
-      transition: none;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .sound-toggle:hover {
-      scale: 1.08;
-      color: var(--text);
-      box-shadow: var(--shadow-border-hover);
-    }
-  }
-
-  .sound-toggle:active {
-    scale: 0.94;
   }
 </style>

@@ -10,9 +10,12 @@ a {
     text-decoration-color var(--duration-fast) ease;
 }
 
-a:focus-visible {
+:where(:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+a:focus-visible {
   border-radius: var(--radius-sm);
 }
 

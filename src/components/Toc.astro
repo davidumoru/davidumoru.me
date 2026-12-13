@@ -144,14 +144,6 @@ const show = groups.length >= 2;
       color: var(--text);
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sub,
-    .sub > ul,
-    .indicator {
-      transition: none;
-    }
-  }
 </style>
 
 <script>
@@ -170,9 +162,8 @@ const show = groups.length >= 2;
         link,
         heading: document.getElementById(link.dataset.tocLink ?? ""),
       }))
-      .filter(
-        (e): e is { link: HTMLAnchorElement; heading: HTMLElement } =>
-          Boolean(e.heading),
+      .filter((e): e is { link: HTMLAnchorElement; heading: HTMLElement } =>
+        Boolean(e.heading),
       );
 
     const groups = Array.from(
@@ -229,6 +220,5 @@ const show = groups.length >= 2;
     };
   }
 
-  setupToc();
   document.addEventListener("astro:page-load", setupToc);
 </script>

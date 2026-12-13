@@ -8,11 +8,7 @@ const { src } = Astro.props;
 
 <span class="case">
   <span class="disc">
-    {
-      src && (
-        <img src={src} alt="" width="300" height="300" loading="lazy" />
-      )
-    }
+    {src && <img src={src} alt="" width="300" height="300" loading="lazy" />}
   </span>
 </span>
 
@@ -130,12 +126,6 @@ const { src } = Astro.props;
     :global(a:hover) > .case .disc,
     .case:hover .disc {
       rotate: 24deg;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .disc {
-      transition: none;
     }
   }
 </style>

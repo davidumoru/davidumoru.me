@@ -27,10 +27,7 @@ const spots = [
     cds.map((cd, i) => {
       const { x, y, r } = spots[i % spots.length];
       return (
-        <div
-          class="item"
-          style={`--x: ${x}rem; --y: ${y}rem; --tilt: ${r}deg`}
-        >
+        <div class="item" style={`--x: ${x}rem; --y: ${y}rem; --tilt: ${r}deg`}>
           <SpotifyCd href={cd.href} label={`${cd.name} on Spotify`} />
           <span class="name" aria-hidden="true">
             {cd.name}
@@ -133,12 +130,5 @@ const spots = [
   .item:focus-within .name {
     opacity: 1;
     translate: -50% 0;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .item,
-    .name {
-      transition: none;
-    }
   }
 </style>

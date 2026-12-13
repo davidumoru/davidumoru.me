@@ -102,7 +102,11 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
         }
       </span>
       <span
-        class:list={["bento__metric", "bento__temp", pending && "bento__bone"]}
+        class:list={[
+          "bento__metric",
+          "bento__temp",
+          pending && "bento__bone skeleton",
+        ]}
       >
         {weather ? `${weather.temp}°` : pending ? null : "–"}
       </span>
@@ -110,13 +114,9 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
 
     <div class="bento__stack">
       <span class="bento__glyph">
-        {
-          weather && (
-            <Icon name={WEATHER_ICON[weather.icon]} size={20} />
-          )
-        }
+        {weather && <Icon name={WEATHER_ICON[weather.icon]} size={20} />}
       </span>
-      <span class:list={["bento__label", pending && "bento__bone"]}>
+      <span class:list={["bento__label", pending && "bento__bone skeleton"]}>
         {weather?.label}
       </span>
     </div>
@@ -316,14 +316,7 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
     block-size: 0.75em;
     border-radius: var(--radius-sm);
     background-color: color-mix(in oklch, currentColor 14%, transparent);
-    background-image: linear-gradient(
-      100deg,
-      transparent 40%,
-      color-mix(in oklch, currentColor 22%, transparent) 50%,
-      transparent 60%
-    );
-    background-size: 300% 100%;
-    animation: bento-sweep 1.6s ease-in-out infinite;
+    --skeleton-shine: color-mix(in oklch, currentColor 22%, transparent);
   }
   .bento__temp.bento__bone {
     inline-size: 3ch;
@@ -332,15 +325,6 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
   .bento__label.bento__bone {
     inline-size: 7ch;
     block-size: 0.7em;
-  }
-
-  @keyframes bento-sweep {
-    from {
-      background-position: 150% 0;
-    }
-    to {
-      background-position: -50% 0;
-    }
   }
 
   @media (max-width: 36rem) {
@@ -352,9 +336,6 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
   @media (prefers-reduced-motion: reduce) {
     .bento__hand--second {
       display: none;
-    }
-    .bento__bone {
-      animation: none;
     }
   }
 </style>

@@ -109,15 +109,13 @@ const { side = "right", width, height, pieces, mobile = false } = Astro.props;
     .right {
       float: right;
       clear: right;
-      margin-inline: 0
-        calc((var(--box-w) * var(--s) * 1rem + var(--gap)) * -1);
+      margin-inline: 0 calc((var(--box-w) * var(--s) * 1rem + var(--gap)) * -1);
     }
 
     .left {
       float: left;
       clear: left;
-      margin-inline: calc((var(--box-w) * var(--s) * 1rem + var(--gap)) * -1)
-        0;
+      margin-inline: calc((var(--box-w) * var(--s) * 1rem + var(--gap)) * -1) 0;
     }
   }
 
@@ -222,11 +220,5 @@ const { side = "right", width, height, pieces, mobile = false } = Astro.props;
       rgb(0 0 0 / 0.1)
     );
     pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .piece {
-      transition: none;
-    }
   }
 </style>

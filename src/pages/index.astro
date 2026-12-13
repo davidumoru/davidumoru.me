@@ -36,7 +36,13 @@ const pfpSrcs = pfps.map((img) => img.src);
         aria-label="Change photo"
         data-pfps={JSON.stringify(pfpSrcs)}
       >
-        <img src={pfpSrcs[0]} alt="" width="112" height="112" draggable="false" />
+        <img
+          src={pfpSrcs[0]}
+          alt=""
+          width="112"
+          height="112"
+          draggable="false"
+        />
       </button>
       <div class="home-hero-text">
         <h1 class="home-hero-name">David Umoru</h1>
@@ -92,8 +98,7 @@ const pfpSrcs = pfps.map((img) => img.src);
   function bindPfp() {
     const btn = document.querySelector<HTMLButtonElement>("[data-pfps]");
     const img = btn?.querySelector("img");
-    if (!btn || !img || btn.dataset.ready) return;
-    btn.dataset.ready = "true";
+    if (!btn || !img) return;
 
     const srcs: string[] = JSON.parse(btn.dataset.pfps ?? "[]");
     if (!srcs.length) return;
@@ -110,7 +115,6 @@ const pfpSrcs = pfps.map((img) => img.src);
     });
   }
 
-  bindPfp();
   document.addEventListener("astro:page-load", bindPfp);
 </script>
 
@@ -151,10 +155,6 @@ const pfpSrcs = pfps.map((img) => img.src);
     border-radius: inherit;
     box-shadow: inset 0 0 0 1px var(--image-outline);
     pointer-events: none;
-  }
-  .home-hero-pfp:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
   }
   .home-hero-pfp:active {
     transform: scale(0.96);

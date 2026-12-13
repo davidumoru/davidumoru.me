@@ -20,12 +20,7 @@ const action =
   <h2 class="title">{heading}</h2>
   <p class="lead">{lead}</p>
 
-  <form
-    class="form"
-    action={action}
-    method="post"
-    data-subscribe
-  >
+  <form class="form" action={action} method="post" data-subscribe>
     <div class="stack">
       <div class="row">
         <div class="field">
@@ -215,9 +210,6 @@ const action =
     document
       .querySelectorAll<HTMLFormElement>("[data-subscribe]")
       .forEach((form) => {
-        if (form.dataset.ready) return;
-        form.dataset.ready = "true";
-
         const button = form.querySelector<HTMLButtonElement>("button");
         const input = form.querySelector<HTMLInputElement>("input[type=email]");
         const canvas = form.querySelector<HTMLCanvasElement>(".vanish");
@@ -256,7 +248,8 @@ const action =
               body: JSON.stringify({ email }),
             });
             const data = await res.json().catch(() => null);
-            if (res.ok && typeof data?.status === "string") status = data.status;
+            if (res.ok && typeof data?.status === "string")
+              status = data.status;
           } catch {}
 
           if (!status) {
@@ -296,7 +289,6 @@ const action =
       });
   }
 
-  setup();
   document.addEventListener("astro:page-load", setup);
 </script>
 
@@ -437,14 +429,6 @@ const action =
     .row {
       flex-direction: column;
       align-items: stretch;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .row,
-    .success,
-    .check {
-      transition: none;
     }
   }
 

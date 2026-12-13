@@ -79,10 +79,6 @@ const Tag = href ? "a" : "button";
   .btn:active {
     transform: scale(0.97);
   }
-  .btn:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
   .btn:disabled,
   .btn[aria-disabled="true"] {
     opacity: 0.6;
@@ -94,9 +90,6 @@ const Tag = href ? "a" : "button";
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .btn {
-      transition: none;
-    }
     .btn:active {
       transform: none;
     }

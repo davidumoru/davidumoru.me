@@ -65,7 +65,6 @@ export default defineConfig({
       name: "Instrument Serif",
       cssVariable: "--font-instrument-serif",
       weights: [400],
-      styles: ["normal", "italic"],
     },
     {
       provider: fontProviders.google(),
@@ -104,6 +103,7 @@ export default defineConfig({
         light: "github-light",
         dark: "github-dark",
       },
+      defaultColor: "light-dark()",
       transformers: [
         {
           pre(node) {
