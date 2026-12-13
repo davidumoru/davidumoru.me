@@ -195,6 +195,7 @@ export async function getSpotifyEmbed(
   try {
     const response = await fetch(
       `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`,
+      { signal: AbortSignal.timeout(TIMEOUT) },
     );
     return await response.json();
   } catch {
