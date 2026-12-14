@@ -5,5 +5,5 @@ description: Soft, open-source icons for React and plain SVG. Every icon comes i
 url: https://nubo.davidumoru.me
 year: 2026
 color: pink
-order: 6
+order: 7
 ---

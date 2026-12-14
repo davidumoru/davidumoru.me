@@ -5,5 +5,5 @@ description: Turns a photo into a soft, blurred, grainy background. Adjust colou
 url: https://haze.davidumoru.me
 year: 2026
 color: purple
-order: 3
+order: 4
 ---

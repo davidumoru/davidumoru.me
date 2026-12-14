@@ -5,5 +5,5 @@ description: Turns any image into a dithered version, with controls for threshol
 url: https://dither.davidumoru.me
 year: 2025
 color: orange
-order: 2
+order: 3
 ---
