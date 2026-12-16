@@ -118,11 +118,21 @@ const { title, description, url, prev, next, color } = entry.data;
 
   .desc {
     opacity: 0.85;
+    text-wrap: balance;
   }
 
   @media (max-width: 30rem) {
     .site {
-      padding: var(--space-sm) var(--space-md);
+      padding: var(--space-md);
+    }
+
+    .title {
+      font-size: var(--fs-base);
+    }
+
+    .desc {
+      font-size: var(--fs-sm);
+      line-height: var(--lh-snug);
     }
 
     .nav {
