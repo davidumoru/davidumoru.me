@@ -11,7 +11,7 @@ export function toISODate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-export const TIME_ZONE = "Africa/Lagos";
+const TIME_ZONE = "Africa/Lagos";
 
 const partsIn = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, ...options });
@@ -24,7 +24,7 @@ const timeIn = partsIn({ hour: "numeric", minute: "2-digit" });
 const weekdayIn = partsIn({ weekday: "long" });
 const dateIn = partsIn({ month: "long", day: "numeric" });
 
-export function formatPlayedAt(iso: string, now = new Date()): string {
+function formatPlayedAt(iso: string, now = new Date()): string {
   const then = new Date(iso);
   const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000);
 

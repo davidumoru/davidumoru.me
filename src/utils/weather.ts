@@ -8,7 +8,7 @@ const URL =
   `?latitude=${LAT}&longitude=${LON}` +
   `&current=temperature_2m,weather_code,wind_direction_10m,is_day`;
 
-export type Sky = "clear" | "cloud" | "rain" | "storm" | "fog";
+type Sky = "clear" | "cloud" | "rain" | "storm" | "fog";
 export type WeatherIcon = "sun" | "moon" | "cloud" | "rain" | "storm";
 
 export interface Weather {

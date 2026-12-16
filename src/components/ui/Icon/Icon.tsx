@@ -59,7 +59,7 @@ export type IconName =
   | "play"
   | "pause";
 
-export type IconVariant = "regular" | "bold" | "fill" | "duotone";
+type IconVariant = "regular" | "bold" | "fill" | "duotone";
 
 export interface IconProps {
   name: IconName;
