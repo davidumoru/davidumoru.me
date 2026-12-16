@@ -105,10 +105,26 @@ const films = [
 
   @media (max-width: 34rem) {
     .top-four {
-      grid-template-columns: repeat(2, 1fr);
+      display: flex;
       gap: var(--space-sm);
       inline-size: auto;
-      margin-inline: 0;
+      margin-inline: calc(var(--space-lg) * -1);
+      padding-inline: var(--space-lg);
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--space-lg);
+      scrollbar-width: none;
+    }
+
+    .top-four::-webkit-scrollbar {
+      display: none;
+    }
+
+    .top-four__item {
+      flex: 0 0 calc((100vw - 2 * var(--space-lg)) / 2.4);
+      scroll-snap-align: start;
     }
   }
 </style>
