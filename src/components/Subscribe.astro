@@ -51,6 +51,7 @@ const action =
     x: number;
     y: number;
     x0: number;
+    y0: number;
     life: number;
     vx: number;
     vy: number;
@@ -59,8 +60,9 @@ const action =
     active: boolean;
   };
 
-  const DURATION = 2000;
-  const BAND_RATIO = 0.28;
+  const DURATION = 2400;
+  const BAND_RATIO = 0.45;
+  const JITTER = 1.6;
   const MAX_PARTICLES = 12000;
 
   function vanish(
@@ -104,13 +106,15 @@ const action =
           const i = (y * dw + x) * 4;
           if (data[i + 3] <= 128) continue;
           const cx = x / dpr;
+          const cy = y / dpr;
           out.push({
             x: cx,
-            y: y / dpr,
+            y: cy,
             x0: cx,
+            y0: cy,
             life: 1,
-            vx: 0.3 + Math.random() * 0.9,
-            vy: -0.2 + (Math.random() - 0.5) * 0.5,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: (Math.random() - 0.5) * 0.7,
             threshold: Math.random(),
             active: false,
             color: `rgba(${data[i]},${data[i + 1]},${data[i + 2]},${data[i + 3] / 255})`,
@@ -167,9 +171,15 @@ const action =
           if (edge <= 0) continue;
           alive++;
           if (edge < p.threshold) {
+            const j = JITTER * (edge / p.threshold);
             ctx!.globalAlpha = 1;
             if (fill !== p.color) ctx!.fillStyle = fill = p.color;
-            ctx!.fillRect(p.x, p.y, size, size);
+            ctx!.fillRect(
+              p.x0 + (Math.random() - 0.5) * j,
+              p.y0 + (Math.random() - 0.5) * j,
+              size,
+              size,
+            );
             continue;
           }
           p.active = true;
@@ -177,7 +187,7 @@ const action =
 
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.life -= 0.022 * dt;
+        p.life -= 0.016 * dt;
         if (p.life <= 0) continue;
         alive++;
         ctx!.globalAlpha = Math.min(p.life, 1);
