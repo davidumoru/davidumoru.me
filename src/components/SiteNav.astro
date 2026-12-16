@@ -56,7 +56,12 @@ const socialsIndex = step;
   }
 </header>
 
-<dialog id="siteNavMenu" class="site-nav-menu" aria-label="Site navigation">
+<dialog
+  id="siteNavMenu"
+  class="site-nav-menu"
+  aria-label="Site navigation"
+  autofocus
+>
   <div class="site-nav-menu-inner">
     <div class="site-nav-menu-bar">
       <button
@@ -365,6 +370,7 @@ const socialsIndex = step;
     border: none;
     background: var(--background);
     color: var(--text);
+    outline: none;
     opacity: 0;
     transition:
       opacity var(--duration-fast) var(--ease-out),
