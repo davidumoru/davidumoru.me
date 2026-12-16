@@ -40,9 +40,9 @@ const { Content } = await render(exp);
         target="_blank"
         rel="noopener noreferrer"
       >
+        <Icon name="arrowUDownRight" variant="regular" size={16} />
         <span class="prefix">Inspired by</span>
         <span class="label">{exp.data.reference.label}</span>
-        <Icon name="arrowUDownLeft" variant="regular" size={16} />
       </a>
     )
   }
@@ -70,7 +70,7 @@ const { Content } = await render(exp);
   }
 
   .reference :global(svg) {
-    margin-inline-start: var(--space-xs);
+    margin-inline-end: var(--space-xs);
     inline-size: 14px;
     block-size: 14px;
   }
