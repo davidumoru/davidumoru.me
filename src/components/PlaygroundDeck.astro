@@ -135,10 +135,7 @@ const marqueeClips = [...clips, ...clips];
       0 8px 10px -6px oklch(0 0 0 / 0.3);
   }
   :global(.dark) .marquee .card {
-    box-shadow:
-      0 0 0 1px oklch(1 0 0 / 0.06),
-      0 10px 15px -3px oklch(0 0 0 / 0.3),
-      0 4px 6px -4px oklch(0 0 0 / 0.3);
+    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.06);
   }
 
   .stage .card {
@@ -162,6 +159,8 @@ const marqueeClips = [...clips, ...clips];
   .marquee {
     display: none;
     overflow: hidden;
+    padding-block: 1px;
+    margin-block: -1px;
     pointer-events: auto;
     cursor: pointer;
     -webkit-mask: linear-gradient(
@@ -182,7 +181,10 @@ const marqueeClips = [...clips, ...clips];
     flex: 0 0 auto;
     inline-size: 280px;
     margin-inline-end: var(--space-md);
-    box-shadow: var(--shadow-lg);
+    box-shadow: 0 0 0 1px var(--image-outline);
+  }
+  .marquee .card::after {
+    content: none;
   }
   @keyframes deck-marquee {
     to {
