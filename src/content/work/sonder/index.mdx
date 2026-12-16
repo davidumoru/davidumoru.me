@@ -1,0 +1,365 @@
+---
+title: Sonder
+cover: ./sonder.jpg
+coverAlt: Three Sonder screens side by side, Memories, Home and You
+kind: project
+description: Meet one stranger a day. For 24 hours you trade photos and short videos of your day with one person somewhere else in the world.
+url: https://sonder.davidumoru.me
+role: Designer and Engineer
+year: 2026
+order: 2
+caseStudy: true
+status: draft
+---
+
+import Figure from "../../../components/ui/Figure.astro";
+import Video from "../../../components/ui/Video.astro";
+import Facts from "../../../components/ui/Facts.astro";
+import teaser from "./teaser.jpg";
+import day from "./day.jpg";
+import capture from "./capture.jpg";
+import viewer from "./viewer.jpg";
+import night from "./night.jpg";
+import sky from "./sky.jpg";
+import memories from "./memories.jpg";
+import onboarding from "./onboarding.jpg";
+import onboardingPoster from "./onboarding-poster.jpg";
+import onboardingVideo from "./onboarding.mp4";
+import trayRows from "./tray-rows.jpg";
+import settings from "./settings.jpg";
+import trayPoster from "./tray-poster.jpg";
+import trayVideo from "./tray.mp4";
+import safety from "./safety.jpg";
+import states from "./states.jpg";
+import empty from "./empty.jpg";
+import outside from "./outside.jpg";
+import logo from "./logo.jpg";
+import landing from "./landing.jpg";
+import icon from "./icon.jpg";
+import moderation from "./moderation.jpg";
+
+Sonder pairs you with one stranger somewhere in the world for a day. For 24 hours you trade photos
+and videos of up to five seconds. Sonder has no chat, no followers and no public profile. When the
+day ends, Sonder saves it to your Memories and finds you a new stranger.
+
+The word sonder means the moment you realise a stranger's life is as vivid and complex as your own.
+I wanted an app that makes that moment happen once a day.
+
+<Facts
+  timeline="November 2026 - Present"
+  role="Design engineer"
+  team="Solo"
+  tech="Figma, React Native, Expo, Reanimated, Supabase, TanStack Query, Hive"
+  status="In development"
+/>
+
+In the first 25 days I made 87 commits and about 65 screens. It is not on the App Store yet.
+
+<Figure
+  src={teaser}
+  alt="Four Sonder screens: the blue splash, Home with Sofía in Mexico City, Memories, and You"
+  wide
+>
+  Home shows your stranger, not a feed.
+</Figure>
+
+## The problem
+
+Most social apps started with sharing among friends, then moved to posting for followers. Open apps
+use likes, follows and streaks to keep you posting. Closed apps keep you inside your circle.
+
+So you rarely see an ordinary day from someone you have no connection to. I built Sonder for that
+gap. It shows you one ordinary day from one stranger, with no count of anything.
+
+| Who                 | How the usual apps fail them                                               |
+| ------------------- | -------------------------------------------------------------------------- |
+| The person sharing  | Every post goes to an audience, so ordinary moments seem not worth posting |
+| The person watching | A feed of many people turns everyone into content                          |
+| The stranger        | An open profile invites contact they never asked for                       |
+| Safety              | Most harm between strangers starts in messages                             |
+
+## One stranger
+
+### Share first
+
+My hypothesis was that people share ordinary moments when they have one stranger, for one day, and
+can only reply with a glimpse of their own day.
+
+Sonder has three rules for that.
+
+- **One person.** Home shows your stranger's name, city, local time, weather and glimpses. Nothing
+  else.
+- **You share first.** Your stranger's glimpses stay blurred until you send one of yours. Neither
+  person can watch without sharing.
+- **The day ends.** After 24 hours Sonder saves the day and closes it. You can't keep talking to
+  the same stranger.
+
+I would judge the hypothesis by the share-back rate, the share of pairings where both people send
+at least one glimpse. A high rate means the blur works. A low rate means people see blurred tiles
+and close the app.
+
+<Figure
+  src={day}
+  alt="Four Home screens: locked tiles, unlocked grid, the last-hour state and Day over"
+  wide
+>
+  One day, from locked to over.
+</Figure>
+
+### Capture
+
+The camera has no camera roll, so every glimpse is from today.
+
+<Figure
+  src={capture}
+  alt="Capture screens: viewfinder, recording at 0:03, and the preview with Send"
+>
+  Tap for a photo. Hold for up to five seconds of video.
+</Figure>
+
+### Viewer
+
+<Figure
+  src={viewer}
+  alt="Full-screen story viewer showing a sunset photo, a taco stand video and your own coffee photo"
+>
+  "Seen by Sofía" is the only feedback in Sonder.
+</Figure>
+
+## Midnight
+
+My first plan gave everyone a new stranger at midnight. When I wrote out how matching would work,
+the plan failed. Midnight in Lagos is the afternoon in Mexico City, so two strangers would never
+start the same day at the same time.
+
+I changed the question. I stopped asking when a day starts and asked how a day can start fairly for
+two people in different time zones.
+
+The answer is a rolling 24-hour day. Your day starts when Sonder matches you, and both people get
+the same 24 hours. Sonder also never matches anyone between 11 PM and 7 AM in their time zone. If
+your day ends at night, Sonder tells you that your next stranger comes in the morning, and looks for
+one when you open the app after 7 AM.
+
+<Figure
+  src={night}
+  alt="Three screens: next stranger comes in the morning, looking around the world, and Kenji in Osaka"
+  wide
+>
+  Sonder waits until morning to find your next stranger.
+</Figure>
+
+Notifications follow the same rule. The last-hour reminder never arrives between 11 PM and 7 AM.
+
+## The sky
+
+Every stranger screen has a sky gradient for the stranger's local time, either dawn, day, dusk or
+night. You can tell it is evening for Sofía before you read "10:12 PM". Each sky fades to white, so
+text on the colour is white and text on the white is black.
+
+<Figure
+  src={sky}
+  alt="Design system board: a 24-hour timeline split into Night, Dawn, Day, Dusk and Night, above four sky gradients"
+>
+  The sky follows your stranger's clock.
+</Figure>
+
+The four skies only appear on stranger and memory screens. Sonder's own colours are blue, black and
+white. A pink card in Sonder always means another person's dawn.
+
+<Figure
+  src={memories}
+  alt="Memories list of past strangers, a single memory for Kenji in Osaka, and the Yours tab grouped by day"
+>
+  Each memory keeps its stranger's sky.
+</Figure>
+
+### Brand
+
+<Figure
+  src={logo}
+  alt="Logo system board: the two-star mark with the lowercase sonder wordmark in several lockups"
+>
+  Two hand-drawn stars for you and your stranger.
+</Figure>
+
+<Figure
+  src={icon}
+  alt="The Sonder app icon, two white stars on blue, in the Default, Dark, Tinted and Clear iOS appearances"
+>
+  The icon in all four iOS appearances.
+</Figure>
+
+<Figure
+  src={landing}
+  alt="The Sonder landing page: app icon, the word sonder, its definition and a Get the app button over four blurred skies"
+  wide
+>
+  The landing page is the definition of the word.
+</Figure>
+
+## Onboarding
+
+Each onboarding screen has one idea and a lot of empty space, and uses only Sonder blue. Sign-up
+comes after the three "How it works" screens, so you know what Sonder does before you make an
+account.
+
+<Video
+  src={onboardingVideo}
+  poster={onboardingPoster}
+  stage
+  label="Screen recording: the Sonder splash fades in, then the first How it works screen"
+>
+  The splash, recorded in the app.
+</Video>
+
+<Figure
+  src={onboarding}
+  alt="Three How it works screens on a blue sky and the Looking around the world screen"
+  wide
+>
+  One rule on each screen.
+</Figure>
+
+## Trays
+
+### One clock
+
+Sonder uses trays for short tasks like settings, reports and block confirmations. I started with
+the native iOS sheet. On a phone, the sheet resized with its own 400 ms spring, and JavaScript
+can't control that timing. When a tray changed step, the height, the content fade and the buttons
+moved at different times.
+
+I replaced the native sheet with my own sheet in Reanimated. The height, the fade and the buttons
+now move together in about 200 ms. A multi-step flow stays in one tray instead of opening new
+screens. For the same reason, Blocked moved from its own page in Settings into a step of the
+Privacy & safety tray.
+
+<Video
+  src={trayVideo}
+  poster={trayPoster}
+  stage
+  label="Screen recording: the Privacy and safety tray opens, steps to Blocked, to Unblock Kenji, and back"
+>
+  One tray, four steps.
+</Video>
+
+### Pills
+
+Before I built the rows, I compared four row styles in Figma. Grey grouped rows with hairlines look
+like the iOS Settings app, and nothing else in Sonder does, so each row became its own pill.
+
+<Figure
+  src={trayRows}
+  alt="Four columns of tray designs: cards, icon tiles, open rows with icons, and pills"
+>
+  Four row styles for the same three trays.
+</Figure>
+
+<Figure
+  src={settings}
+  alt="Settings with four tiles, the Privacy and safety tray, the Blocked step, and the Moved city step"
+  wide
+>
+  Settings has four tiles and no extra pages.
+</Figure>
+
+### On device
+
+One bug only appeared on a phone. When you switched Memories between Strangers and Yours, the
+slider stopped halfway. The simulator didn't show it. React re-rendered a long list while the
+slider moved. Now the slider finishes first, and the list changes after it stops. I check motion
+by recording the phone and stepping through the frames.
+
+## Safety
+
+### Rules
+
+Sending photos to strangers carries risk, so I set the safety rules before I designed the screens.
+
+- Your stranger sees your city, never your location.
+- You must be 18 or older. Sonder checks your birthday for now.
+- A moderation service checks every photo and video before your stranger sees it. It blocks nudity,
+  gore and hate symbols, and allows ordinary things like a beer, a kitchen knife or a beach photo.
+- You can report or block from any glimpse with one tap. Blocking ends the day for both people.
+
+<Figure
+  src={safety}
+  alt="Glimpse options tray, report reasons list, Block Sofía confirmation, and Sofía's day ended early"
+  wide
+>
+  Report and block are on the glimpse.
+</Figure>
+
+### Moderation
+
+Sonder sends every photo and video to Hive, a moderation service, before your stranger can see it.
+The app never makes that call. When a new glimpse lands, the database asks a Supabase function to
+check it, so a modified app can't skip the check. Your stranger's app can't load a glimpse until
+Hive approves it. If Hive is down or sends back an answer the function can't read, the glimpse
+waits, and a job sends it again every five minutes.
+
+Hive scores each photo, and each sampled frame of a video, against a list of categories. Sonder
+blocks a glimpse when the score for nudity, sexual activity, gore, self-harm, hate symbols, injected
+drugs or animal abuse reaches 0.9. Posed sexual photos are blocked from 0.7. Hive's suggestive
+category scores beach and gym photos high, so Sonder ignores it. Alcohol, a kitchen knife and a
+child in the frame are all part of ordinary days, so Sonder allows them too.
+
+I started from the thresholds Hive suggests. The function logs the high scores for every glimpse,
+and those logs will show me where to move the thresholds once real people use the app.
+
+When Sonder blocks a glimpse, the sender sees a tray that says the glimpse wasn't shared and that
+their stranger never saw it. The sender can read the guidelines or delete the glimpse.
+
+<Figure
+  src={moderation}
+  alt="Home with a Not shared tile, the This glimpse wasn't shared tray, and the Keep it kind guidelines tray"
+  wide
+>
+  The sender sees that a glimpse wasn't shared, and why.
+</Figure>
+
+### Edge states
+
+<Figure
+  src={states}
+  alt="Camera off, Turn on notifications tray, You're offline pill, and Your account is paused"
+  wide
+>
+  Camera off, notifications off, offline and paused.
+</Figure>
+
+### Empty states
+
+<Figure
+  src={empty}
+  alt="Memories empty state with grey placeholder cards, You on day one, and an empty Blocked tray"
+>
+  Empty states are grey, because sky colours mean a real person.
+</Figure>
+
+## Outside the app
+
+Your stranger shouldn't depend on you opening Sonder. Widgets on your lock screen and home screen
+show your stranger's time, their latest glimpse and how long your day has left.
+
+The last-hour reminder reaches you even when the app is closed, which gives you one more chance to
+share back before the day ends.
+
+<Figure
+  src={outside}
+  alt="iPhone lock screen with Sonder notifications and a home screen with three Sonder widgets"
+  wide
+>
+  Sonder on the lock screen and home screen.
+</Figure>
+
+## Lessons
+
+**Write the logic down before the screens.** I only found the midnight problem when I wrote out how
+matching works. The Figma screens never showed it.
+
+**Test motion on a phone and measure it.** The simulator hid both the sheet timing and the frozen
+slider. Frame-by-frame recordings gave me numbers to fix.
+
+Next I'll test Sonder with real strangers to measure the share-back rate. So far only my own test
+accounts have used Sonder, so that number will be the first proof that strangers send glimpses back.
