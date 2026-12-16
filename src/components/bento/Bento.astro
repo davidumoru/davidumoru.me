@@ -360,6 +360,15 @@ const WEATHER_ICON: Record<WeatherIcon, IconName> = {
 
   @media (max-width: 36rem) {
     .bento {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .bento__deck {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .bento {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
