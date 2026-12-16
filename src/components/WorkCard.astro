@@ -56,9 +56,21 @@ const coverTransition = caseStudyHref ? `work-cover-${entry.id}` : undefined;
             />
           </a>
         ) : (
-          <span class="action action--locked">
+          <span
+            class="action action--locked"
+            tabindex="0"
+            aria-describedby={`soon-${entry.id}`}
+          >
             <Icon name="lock" size={16} />
             Read Case Study
+            <span
+              class="tip"
+              id={`soon-${entry.id}`}
+              role="tooltip"
+              aria-hidden="true"
+            >
+              Still writing
+            </span>
           </span>
         )
       }
@@ -153,7 +165,6 @@ const coverTransition = caseStudyHref ? `work-cover-${entry.id}` : undefined;
     transition: color var(--duration-fast) var(--ease-out);
   }
 
-
   .action:active {
     scale: 0.97;
   }
@@ -165,8 +176,41 @@ const coverTransition = caseStudyHref ? `work-cover-${entry.id}` : undefined;
   }
 
   .action--locked {
+    position: relative;
     color: var(--text-subtle);
-    cursor: not-allowed;
+    cursor: default;
+  }
+
+  .tip {
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-sm));
+    inset-inline-start: 50%;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    background: var(--text);
+    color: var(--background);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-snug);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    translate: -50% 2px;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      translate var(--duration-fast) var(--ease-out);
+  }
+
+  .action--locked:hover .tip,
+  .action--locked:focus-visible .tip {
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 100ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tip {
+      translate: -50% 0;
+    }
   }
 
   a.action:hover,
