@@ -119,9 +119,7 @@
   border: none;
   border-radius: var(--radius-2xl);
   background: var(--background);
-  box-shadow:
-    var(--shadow-border),
-    var(--shadow-lg);
+  box-shadow: var(--shadow-border), var(--shadow-xs);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
