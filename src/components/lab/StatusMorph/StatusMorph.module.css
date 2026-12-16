@@ -53,15 +53,6 @@
   place-items: center;
 }
 
-.morph {
-  display: inline-flex;
-}
-
-.glyph {
-  display: inline-block;
-  white-space: pre;
-}
-
 .spinner {
   transform-origin: 8px 8px;
   animation: spin 0.7s linear infinite;

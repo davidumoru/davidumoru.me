@@ -5,11 +5,11 @@ import {
   useReducedMotion,
   type Transition,
 } from "motion/react";
+import TextMorph from "../TextMorph";
 import styles from "./ShareSheet.module.css";
 
 const SENT_MS = 1100;
 const BADGE: Transition = { type: "spring", duration: 0.3, bounce: 0.3 };
-const SWAP: Transition = { type: "spring", duration: 0.25, bounce: 0 };
 const STACKED: Transition = { type: "spring", duration: 0.3, bounce: 0.15 };
 const STACK = 3;
 const TRAY_OPEN: Transition = { type: "spring", duration: 0.45, bounce: 0 };
@@ -64,14 +64,6 @@ export default function ShareSheet() {
   };
 
   const open = picked.length > 0 || sent;
-  const swap = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
-    : {
-        initial: { opacity: 0, y: 6, filter: "blur(3px)" },
-        animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-        exit: { opacity: 0, y: -6, filter: "blur(3px)" },
-      };
-  const t = reduce ? { duration: 0 } : SWAP;
   const move = reduce ? { duration: 0 } : STACKED;
   const many = picked.length > 1;
   const pop = reduce
@@ -187,40 +179,35 @@ export default function ShareSheet() {
               className={styles.send}
               data-sent={sent || undefined}
             >
-              <AnimatePresence initial={false}>
-                {sent ? (
-                  <motion.span
-                    key="sent"
-                    className={styles.label}
-                    {...swap}
-                    transition={t}
-                  >
-                    <svg
-                      className={styles.check}
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M3.75 8.5l2.75 2.75 5.75-6.5"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    Sent
-                  </motion.span>
-                ) : (
-                  <motion.span
-                    key="send"
-                    className={styles.label}
-                    {...swap}
-                    transition={t}
-                  >
-                    <span className={styles.stack} aria-hidden="true">
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        {picked.slice(0, STACK).map((id) => (
+              <span className={styles.label}>
+                <motion.span
+                  layout="position"
+                  className={styles.stack}
+                  aria-hidden="true"
+                  transition={move}
+                >
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {sent ? (
+                      <motion.svg
+                        key="check"
+                        className={styles.check}
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        {...pop}
+                        transition={move}
+                      >
+                        <path
+                          d="M3.75 8.5l2.75 2.75 5.75-6.5"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </motion.svg>
+                    ) : (
+                      picked
+                        .slice(0, STACK)
+                        .map((id) => (
                           <motion.span
                             key={id}
                             layout="position"
@@ -229,34 +216,16 @@ export default function ShareSheet() {
                             {...pop}
                             transition={move}
                           />
-                        ))}
-                      </AnimatePresence>
-                    </span>
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span
-                        key={many ? "many" : "one"}
-                        layout="position"
-                        className={styles.word}
-                        initial={{
-                          opacity: 0,
-                          filter: reduce ? "none" : "blur(3px)",
-                        }}
-                        animate={{
-                          opacity: 1,
-                          filter: reduce ? "none" : "blur(0px)",
-                        }}
-                        exit={{
-                          opacity: 0,
-                          filter: reduce ? "none" : "blur(3px)",
-                        }}
-                        transition={move}
-                      >
-                        {many ? "Send separately" : "Send"}
-                      </motion.span>
-                    </AnimatePresence>
-                  </motion.span>
-                )}
-              </AnimatePresence>
+                        ))
+                    )}
+                  </AnimatePresence>
+                </motion.span>
+                <motion.span layout="position" transition={move}>
+                  <TextMorph>
+                    {sent ? "Sent" : many ? "Send separately" : "Send"}
+                  </TextMorph>
+                </motion.span>
+              </span>
             </button>
           </form>
         </motion.div>
