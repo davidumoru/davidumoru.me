@@ -2,7 +2,7 @@
 import "./postcard.css";
 
 interface Props {
-  countries: { country: string; hue: number }[];
+  countries: { country: string }[];
 }
 
 const { countries } = Astro.props;
@@ -54,10 +54,8 @@ const { countries } = Astro.props;
     >
       <option value="" disabled selected>Country</option>
       {
-        countries.map(({ country, hue }) => (
-          <option value={country} data-hue={hue}>
-            {country}
-          </option>
+        countries.map(({ country }) => (
+          <option value={country}>{country}</option>
         ))
       }
     </select>
@@ -78,14 +76,13 @@ const { countries } = Astro.props;
       />
       <ul class="combo-list" id="combo-list" role="listbox" hidden>
         {
-          countries.map(({ country, hue }, i) => (
+          countries.map(({ country }, i) => (
             <li
               class="combo-option"
               id={`combo-opt-${i}`}
               role="option"
               aria-selected="false"
               data-value={country}
-              data-hue={hue}
             >
               {country}
             </li>
