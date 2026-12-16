@@ -1,31 +1,39 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { Icon } from "../components/ui/Icon/Icon.tsx";
 ---
 
 <BaseLayout title="404: Page Not Found">
   <section class="lost">
-    <h1 class="lost__title">You're off the map.</h1>
-    <p class="lost__sub">
-      This page doesn't exist, so you might as well shoot some invaders while
-      you're here.
-    </p>
+    <h1 class="lost__title">404</h1>
+    <p class="lost__sub">This page doesn't exist.</p>
 
     <div class="game">
       <div class="game__hud">
         <span>Score <b id="score">0</b></span>
-        <span>Lives <b id="lives">3</b></span>
+        <span class="game__lives" id="lives" role="img" aria-label="3 lives">
+          <Icon name="heart" variant="fill" size={16} />
+          <Icon name="heart" variant="fill" size={16} />
+          <Icon name="heart" variant="fill" size={16} />
+        </span>
       </div>
-      <canvas
-        id="invaders"
-        tabindex="0"
-        width="480"
-        height="330"
-        aria-label="A small Space Invaders game"></canvas>
+      <div class="game__stage">
+        <canvas
+          id="invaders"
+          tabindex="0"
+          width="480"
+          height="330"
+          aria-label="A small Space Invaders game"></canvas>
+        <button class="game__play" id="play" type="button">
+          <Icon name="play" variant="fill" size={16} />
+          <span id="play-label">Play</span>
+        </button>
+      </div>
       <p class="game__status sr-only" id="status" role="status"></p>
       <p class="game__hint">← → or drag to move · space or tap to fire</p>
     </div>
 
-    <a class="lost__home" href="/">Take me home</a>
+    <a class="lost__home" href="/">Go back home</a>
   </section>
 </BaseLayout>
 
@@ -39,7 +47,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   }
   .lost__title {
     margin: 0;
-    text-wrap: balance;
+    font-size: var(--fs-8xl);
+    line-height: 1;
   }
   .lost__sub {
     margin: var(--space-sm) 0 0;
@@ -49,15 +58,74 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
   .game {
     margin-block-start: var(--space-xl);
-    inline-size: min(480px, 100%);
+    inline-size: min(560px, 100%);
+  }
+  .game__stage {
+    position: relative;
+  }
+  .game__play {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    block-size: 2.25rem;
+    padding-inline: 0.875rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--background);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+  }
+  .game__play:active {
+    scale: 0.96;
+  }
+  .game__play:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .game__play[data-over] {
+    inset-block-start: 72%;
+  }
+  .game__play[hidden] {
+    display: none;
   }
   .game__hud {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     font-family: var(--font-geist-mono, monospace);
     font-size: var(--fs-sm);
     color: var(--text-muted);
     margin-block-end: var(--space-xs);
+  }
+  .game__lives {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--primary);
+  }
+  .game__lives :global(svg) {
+    transition:
+      opacity var(--duration-normal) var(--ease-out),
+      scale var(--duration-normal) var(--ease-out);
+  }
+  .game__lives :global(svg[data-lost]) {
+    opacity: 0.2;
+    scale: 0.8;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .game__lives :global(svg) {
+      transition: none;
+    }
   }
   .game__hud b {
     color: var(--text);
@@ -73,7 +141,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     cursor: crosshair;
   }
   .game__hint {
-    margin: var(--space-2xs, 0.125rem) 0 0;
+    margin: var(--space-sm) 0 0;
     font-size: var(--fs-xs);
     color: var(--text-subtle);
   }
@@ -152,7 +220,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       bombs: Rect[];
       score: number;
       lives: number;
-      status: "play" | "win" | "lose";
+      status: "ready" | "play" | "win" | "lose";
       lastShot: number;
       pointerX: number | null;
       overSince: number;
@@ -162,7 +230,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     };
 
     let s: State;
-    const reset = () => {
+    const reset = (status: State["status"] = "play") => {
       s = {
         px: W / 2 - INV_W / 2,
         alive: new Array(COLS * ROWS).fill(true),
@@ -172,7 +240,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         bombs: [],
         score: 0,
         lives: 3,
-        status: "play",
+        status,
         lastShot: 0,
         pointerX: null,
         overSince: 0,
@@ -181,20 +249,43 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         hurtUntil: 0,
       };
     };
-    reset();
+    reset("ready");
+
+    const playEl = document.getElementById("play");
+    const playLabel = document.getElementById("play-label");
+    const start = () => {
+      reset();
+      setHud();
+      canvas.focus();
+    };
 
     const scoreEl = document.getElementById("score");
     const livesEl = document.getElementById("lives");
     const statusEl = document.getElementById("status");
     const setHud = () => {
       if (scoreEl) scoreEl.textContent = String(s.score);
-      if (livesEl) livesEl.textContent = String(s.lives);
+      if (playEl) {
+        playEl.hidden = s.status === "play";
+        playEl.toggleAttribute("data-over", s.status !== "ready");
+      }
+      if (playLabel) {
+        playLabel.textContent = s.status === "ready" ? "Play" : "Play again";
+      }
+      if (livesEl) {
+        livesEl.setAttribute(
+          "aria-label",
+          `${s.lives} ${s.lives === 1 ? "life" : "lives"}`,
+        );
+        [...livesEl.children].forEach((heart, i) =>
+          heart.toggleAttribute("data-lost", i >= s.lives),
+        );
+      }
       if (statusEl) {
         statusEl.textContent =
           s.status === "win"
             ? "Cleared. You're still lost, but respect."
             : s.status === "lose"
-              ? "They got in. Space or tap to retry."
+              ? "They got in."
               : "";
       }
     };
@@ -259,7 +350,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       e.preventDefault();
       if (isFire) {
         if (s.status === "play") shoot(performance.now());
-        else (reset(), setHud());
       } else {
         keys.add(e.key);
         s.pointerX = null;
@@ -291,13 +381,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       canvas.focus();
       s.pointerX = toLocalX(e.clientX);
       if (s.status === "play") shoot(performance.now());
-      else (reset(), setHud());
     };
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerdown", onPointerDown);
+    playEl?.addEventListener("click", start);
     canvas.addEventListener("pointerenter", onPointerEnter);
     canvas.addEventListener("pointerleave", onPointerLeave);
     canvas.addEventListener("focus", onFocus);
@@ -312,14 +402,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       ctx.fillRect(x + INV_W - 12, y + 7, 4, 4);
     };
 
+    let last = 0;
     const step = (now: number) => {
+      const k = last ? Math.min(3, (now - last) / (1000 / 60)) : 1;
+      last = now;
       if (s.status === "play") {
-        const speed = 7;
+        const speed = 7 * k;
         if (keys.has("ArrowLeft") || keys.has("a")) s.px -= speed;
         if (keys.has("ArrowRight") || keys.has("d")) s.px += speed;
         if (s.pointerX !== null) {
           const target = s.pointerX - INV_W / 2;
-          s.px += (target - s.px) * 0.5;
+          s.px += (target - s.px) * (1 - 0.5 ** k);
         }
         s.px = Math.max(4, Math.min(W - INV_W - 4, s.px));
 
@@ -333,9 +426,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         if ((s.dir < 0 && minX <= 4) || (s.dir > 0 && maxX >= W - 4)) {
           s.dir *= -1;
         }
-        s.offX += s.dir * 1.7;
+        s.offX += s.dir * 1.4 * k;
 
-        if (Math.random() < 0.03 && s.bombs.length < 4) {
+        if (Math.random() < 0.024 * k && s.bombs.length < 3) {
           const living = s.alive
             .map((a, i) => (a ? i : -1))
             .filter((i) => i >= 0);
@@ -350,7 +443,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           }
         }
         s.bombs = s.bombs.filter((b) => {
-          b.y += 4.2;
+          b.y += 3.6 * k;
           if (hit(b, { x: s.px, y: playerY, w: INV_W, h: 12 })) {
             s.lives -= 1;
             takeHit(b.x + b.w / 2, playerY);
@@ -362,7 +455,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         });
 
         s.bullets = s.bullets.filter((bl) => {
-          bl.y -= 8;
+          bl.y -= 8 * k;
           for (let i = 0; i < s.alive.length; i++) {
             if (!s.alive[i]) continue;
             if (hit(bl, { x: invX(i), y: invY(i), w: INV_W, h: INV_H })) {
@@ -423,7 +516,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
       ctx.restore();
 
-      if (s.status !== "play") {
+      if (s.status === "ready") {
+        ctx.globalAlpha = 0.6;
+        ctx.fillStyle = cSurface;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+
+      if (s.status === "win" || s.status === "lose") {
         const won = s.status === "win";
         const fade = Math.min(1, (now - s.overSince) / 280);
 
@@ -447,10 +547,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           H / 2 + 8,
         );
 
-        ctx.fillStyle = cMuted;
-        ctx.font = `400 12px ${fontMono}`;
-        ctx.fillText("Space or tap to play again", W / 2, H / 2 + 38);
-
         ctx.globalAlpha = 1;
       }
 
@@ -465,6 +561,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       window.removeEventListener("keyup", onKeyUp);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerdown", onPointerDown);
+      playEl?.removeEventListener("click", start);
       canvas.removeEventListener("pointerenter", onPointerEnter);
       canvas.removeEventListener("pointerleave", onPointerLeave);
       canvas.removeEventListener("focus", onFocus);
