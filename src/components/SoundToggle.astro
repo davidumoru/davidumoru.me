@@ -15,13 +15,14 @@ import { Icon } from "./ui/Icon/Icon.tsx";
 </button>
 
 <script>
-  import { play, isEnabled, toggle, prime } from "../utils/sound";
+  import { play, isEnabled, toggle, prime, preload } from "../utils/sound";
 
   const unlock = () => {
     prime();
     window.removeEventListener("pointerdown", unlock, true);
     window.removeEventListener("keydown", unlock, true);
   };
+  window.addEventListener("pointermove", preload, { once: true });
   window.addEventListener("pointerdown", unlock, true);
   window.addEventListener("keydown", unlock, true);
 

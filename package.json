@@ -24,7 +24,7 @@
     "@libsql/client": "^0.17.4",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
-    "@web-kits/audio": "^0.1.0",
+    "@web-kits/audio": "^0.2.0",
     "astro": "7.4.14",
     "d3-geo": "^3.1.1",
     "iso-3166-1": "^2.1.1",
