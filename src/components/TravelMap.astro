@@ -73,39 +73,41 @@ const notYetCount = uniqueCountries.length - visitedCount;
 
 <section class="travel-map">
   <figure class="travel-map__container">
-    <svg
-      class="travel-map__svg"
-      viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-      role="img"
-      aria-label={`World map of countries visited: ${visitedCount} visited, ${notYetCount} not yet`}
-    >
-      <defs>
-        <pattern
-          id="travel-dots"
-          patternUnits="userSpaceOnUse"
-          patternContentUnits="userSpaceOnUse"
-          width="4"
-          height="4"
-        >
-          <circle cx="1" cy="1" r="0.6" fill="var(--text)"></circle>
-          <circle cx="3" cy="3" r="0.6" fill="var(--text)"></circle>
-        </pattern>
-      </defs>
-      {
-        countryFeatures.map((country) => (
-          <path
-            class="travel-map__country"
-            d={path(country) ?? undefined}
-            fill={
-              country.properties.visited ? "var(--text)" : "url(#travel-dots)"
-            }
-            data-visited={country.properties.visited ? "true" : "false"}
-            data-name={country.properties.name}
-          />
-        ))
-      }
-      <path class="travel-map__highlight" aria-hidden="true"></path>
-    </svg>
+    <div class="travel-map__scroll">
+      <svg
+        class="travel-map__svg"
+        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+        role="img"
+        aria-label={`World map of countries visited: ${visitedCount} visited, ${notYetCount} not yet`}
+      >
+        <defs>
+          <pattern
+            id="travel-dots"
+            patternUnits="userSpaceOnUse"
+            patternContentUnits="userSpaceOnUse"
+            width="4"
+            height="4"
+          >
+            <circle cx="1" cy="1" r="0.6" fill="var(--text)"></circle>
+            <circle cx="3" cy="3" r="0.6" fill="var(--text)"></circle>
+          </pattern>
+        </defs>
+        {
+          countryFeatures.map((country) => (
+            <path
+              class="travel-map__country"
+              d={path(country) ?? undefined}
+              fill={
+                country.properties.visited ? "var(--text)" : "url(#travel-dots)"
+              }
+              data-visited={country.properties.visited ? "true" : "false"}
+              data-name={country.properties.name}
+            />
+          ))
+        }
+        <path class="travel-map__highlight" aria-hidden="true"></path>
+      </svg>
+    </div>
 
     <figcaption class="travel-map__legend">
       <div class="travel-map__legend-item" data-type="visited">
@@ -232,6 +234,15 @@ const notYetCount = uniqueCountries.length - visitedCount;
       mapTooltip.removeAttribute("data-visible");
     }
 
+    const scroller = mapSvg.parentElement;
+    const home = mapSvg.querySelector<SVGPathElement>('[data-visited="true"]');
+    if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+      const box = home?.getBBox();
+      const ratio = box ? (box.x + box.width / 2) / MAP_WIDTH : 0.5;
+      scroller.scrollLeft =
+        ratio * scroller.scrollWidth - scroller.clientWidth / 2;
+    }
+
     resizeHandler = updatePatternScales;
     updatePatternScales();
     window.addEventListener("resize", resizeHandler);
@@ -291,9 +302,33 @@ const notYetCount = uniqueCountries.length - visitedCount;
     gap: var(--space-md);
   }
 
+  .travel-map__scroll {
+    width: 100%;
+  }
+
   .travel-map__svg {
+    display: block;
     width: 100%;
     height: auto;
+  }
+
+  @media (max-width: 36rem) {
+    .travel-map__scroll {
+      width: 100vw;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+
+    .travel-map__scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .travel-map__svg {
+      width: 48rem;
+      max-width: none;
+    }
   }
 
   .travel-map__svg pattern {
