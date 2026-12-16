@@ -115,6 +115,7 @@ export default function TimeScrubber() {
   const [dir, setDir] = useState(1);
   const [dragging, setDragging] = useState(false);
   const [fast, setFast] = useState(false);
+  const [rested, setRested] = useState(0);
   const last = useRef(START);
   const anim = useRef<AnimationPlaybackControls | null>(null);
   const target = useRef<number | null>(null);
@@ -204,6 +205,7 @@ export default function TimeScrubber() {
       stiffness: reduce ? 1000 : stiff ? 420 : 140,
       damping: reduce ? 100 : stiff ? 40 : 26,
       restDelta: 0.01,
+      onComplete: () => setRested((n) => n + 1),
     });
   };
 
@@ -342,7 +344,7 @@ export default function TimeScrubber() {
           <motion.span
             className={styles.needle}
             aria-hidden="true"
-            animate={{ scaleY: dragging ? 1.3 : 1 }}
+            animate={{ scaleY: dragging ? 1.1 : 1 }}
             transition={
               reduce
                 ? { duration: 0 }
@@ -350,9 +352,9 @@ export default function TimeScrubber() {
             }
           >
             <span
-              key={value}
+              key={rested}
               className={styles.detent}
-              data-tick={!fast || undefined}
+              data-tick={rested > 0 || undefined}
             />
           </motion.span>
         </div>
