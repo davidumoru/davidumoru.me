@@ -7,7 +7,7 @@ import {
 } from "motion/react";
 import styles from "./compression.module.css";
 
-export type ScoreEntry = {
+type ScoreEntry = {
   name: string;
   seg: number; // 100 * segnet distortion
   pose: number; // sqrt(10 * posenet distortion)

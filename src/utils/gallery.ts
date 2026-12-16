@@ -7,7 +7,7 @@ export const STACK = 3;
 const FULL = { width: 1400, height: 933 };
 const THUMB = { width: 160, height: 107 };
 
-export type GalleryPhoto = {
+type GalleryPhoto = {
   src: string;
   thumb: string;
   alt: string;

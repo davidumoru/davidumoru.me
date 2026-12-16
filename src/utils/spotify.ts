@@ -139,7 +139,7 @@ export async function getNowPlaying(): Promise<Track | null> {
   }
 }
 
-export interface SearchResult {
+interface SearchResult {
   id: string;
   title: string;
   artist: string;

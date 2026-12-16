@@ -1,11 +1,11 @@
 import type { IconName } from "../components/ui/Icon/Icon.tsx";
 
-export type NavItem = {
+type NavItem = {
   href: string;
   label: string;
 };
 
-export type NavGroup = {
+type NavGroup = {
   label?: string;
   items: NavItem[];
 };

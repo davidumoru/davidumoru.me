@@ -1,6 +1,6 @@
 import { getSpotifyEmbed } from "./spotify";
 
-export type Playlist = {
+type Playlist = {
   id: string;
   url: string;
   title: string;

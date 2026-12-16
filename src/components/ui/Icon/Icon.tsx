@@ -61,7 +61,7 @@ export type IconName =
 
 type IconVariant = "regular" | "bold" | "fill" | "duotone";
 
-export interface IconProps {
+interface IconProps {
   name: IconName;
   variant?: IconVariant;
   size?: 16 | 18 | 20 | 22 | 24;

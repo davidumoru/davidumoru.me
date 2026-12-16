@@ -1,4 +1,4 @@
-export interface Scrap {
+interface Scrap {
   html: string;
   image?: { src: string; alt: string; caption?: string };
 }

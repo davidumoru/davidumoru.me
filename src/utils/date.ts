@@ -55,7 +55,7 @@ export function formatListeningStatus(track: {
   return "Last played";
 }
 
-export interface LocalClock {
+interface LocalClock {
   hour: number;
   minute: number;
   second: number;
