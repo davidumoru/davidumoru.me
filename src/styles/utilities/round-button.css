@@ -1,0 +1,28 @@
+.round-button {
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-border);
+  color: var(--text-subtle);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.round-button:active {
+  scale: 0.94;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .round-button:hover {
+    scale: 1.08;
+    color: var(--text);
+    box-shadow: var(--shadow-border-hover);
+  }
+}

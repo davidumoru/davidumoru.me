@@ -1,0 +1,36 @@
+.root {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.stack {
+  display: grid;
+  border-radius: var(--radius-xl);
+  outline: 2px solid transparent;
+}
+
+.stack:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--text-subtle),
+    0 0 0 4px color-mix(in oklch, var(--text) 12%, transparent);
+}
+
+.slot {
+  grid-area: 1 / 1;
+  transform-origin: center;
+}
+
+.item {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.card {
+  inline-size: 11rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-border), var(--shadow-md);
+  overflow: hidden;
+}

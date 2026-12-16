@@ -1,12 +1,11 @@
 ---
 title: Fixing Safari's status bar color
 description: How I fixed Safari's status bar ignoring my theme color on toggle
-datePublished: 2026-02-23
-dateModified: 2026-02-23
-type: technical
+date: 2026-02-23
+status: archive
 ---
 
-import Picture from "../../../components/Picture.astro";
+import Figure from "../../../components/ui/Figure.astro";
 import mismatchLight from "./chrome-mismatch-light.jpeg";
 import mismatchDark from "./chrome-mismatch-dark.jpeg";
 import matchLight from "./chrome-match-light.jpeg";
@@ -14,15 +13,10 @@ import matchDark from "./chrome-match-dark.jpeg";
 
 I have light and dark mode on this site, toggled by adding or removing a `.dark` class on `<html>`. The page content switches fine. But in Safari, the status bar area at the top stayed the wrong color until I did a full page refresh.
 
-<Picture
-  img={[mismatchLight, mismatchDark]}
-  imgAlt={[
-    "Light mode page with dark status bar",
-    "Dark mode page with light status bar",
-  ]}
-  variant="grid"
-  columns={2}
-/>
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-md);">
+  <Figure src={mismatchLight} alt="Light mode page with dark status bar" />
+  <Figure src={mismatchDark} alt="Dark mode page with light status bar" />
+</div>
 
 ## My first guess
 
@@ -124,12 +118,10 @@ const handleThemeChange = (newTheme) => {
 
 **After both fixes:** switching works, navigation works, switching after navigation works.
 
-<Picture
-  img={[matchLight, matchDark]}
-  imgAlt={[
-    "Light mode page with matching light status bar",
-    "Dark mode page with matching dark status bar",
-  ]}
-  variant="grid"
-  columns={2}
-/>
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-md);">
+  <Figure
+    src={matchLight}
+    alt="Light mode page with matching light status bar"
+  />
+  <Figure src={matchDark} alt="Dark mode page with matching dark status bar" />
+</div>

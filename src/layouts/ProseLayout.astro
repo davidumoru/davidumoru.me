@@ -1,0 +1,75 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Figure from "../components/ui/Figure.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  showDescription?: boolean;
+  date?: Date;
+  dateLabel?: string;
+  type?: "website" | "article";
+  cover?: ImageMetadata | string;
+  coverAlt?: string;
+  coverTransitionName?: string;
+  coverRatio?: string;
+}
+
+const {
+  title,
+  description,
+  showDescription = false,
+  date,
+  dateLabel,
+  type = "website",
+  cover,
+  coverAlt,
+  coverTransitionName,
+  coverRatio,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type={type}
+  publishedDate={date}
+>
+  <article>
+    <PageHeader
+      title={title}
+      description={description}
+      showDescription={showDescription}
+      date={date}
+      dateLabel={dateLabel}
+    />
+
+    {
+      cover && (
+        <div class="cover">
+          <Figure
+            src={cover}
+            alt={coverAlt ?? ""}
+            width={coverTransitionName ? 1280 : undefined}
+            loading="eager"
+            ratio={coverRatio}
+            transitionName={coverTransitionName}
+          />
+        </div>
+      )
+    }
+
+    <slot name="toc" />
+
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .cover {
+    margin-block-end: var(--space-3xl);
+  }
+</style>

@@ -1,0 +1,185 @@
+---
+import { Code } from "astro:components";
+import type { ComponentProps } from "astro/types";
+import { Icon } from "./Icon/Icon.tsx";
+import type { IconName } from "./Icon/Icon.tsx";
+import { codeIcon } from "../../utils/code-icons";
+
+type CodeLanguage = Extract<
+  NonNullable<ComponentProps<typeof Code>["lang"]>,
+  string
+>;
+
+interface File {
+  name: string;
+  lang: CodeLanguage;
+  code: string;
+  label?: string;
+  icon?: IconName;
+}
+
+interface Props {
+  files: File[];
+  label?: string;
+}
+
+const { files, label = "Files" } = Astro.props;
+const uid = `ct-${crypto.randomUUID().slice(0, 8)}`;
+
+const iconFor = (file: File) => file.icon ?? codeIcon(file.lang);
+---
+
+{
+  files.length > 0 && (
+    <div class="code-tabs">
+      <div class="code-tabs-head">
+        <div class="code-tabs-bar" role="tablist" aria-label={label}>
+          <span class="code-tabs-pill" aria-hidden="true" />
+          {files.map((file, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="code-tab"
+              id={`${uid}-tab-${i}`}
+              aria-controls={`${uid}-panel-${i}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              <Icon name={iconFor(file)} size={16} />
+              {file.label ?? file.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="code-tabs-panels">
+        {files.map((file, i) => (
+          <div
+            class="code-tabs-panel"
+            role="tabpanel"
+            id={`${uid}-panel-${i}`}
+            aria-labelledby={`${uid}-tab-${i}`}
+            hidden={i !== 0}
+          >
+            <Code
+              code={file.code.trim()}
+              lang={file.lang}
+              themes={{ light: "github-light", dark: "github-dark" }}
+              defaultColor="light-dark()"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<script>
+  function setup() {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    document.querySelectorAll<HTMLElement>(".code-tabs").forEach((root) => {
+      const bar = root.querySelector<HTMLElement>(".code-tabs-bar");
+      const pill = root.querySelector<HTMLElement>(".code-tabs-pill");
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>(".code-tab")];
+      const panels = [
+        ...root.querySelectorAll<HTMLElement>(".code-tabs-panel"),
+      ];
+      if (!bar || !pill || !tabs.length) return;
+
+      function movePill(tab: HTMLElement, animate: boolean) {
+        if (!pill) return;
+        if (!animate) pill.style.transition = "none";
+        pill.style.transform = `translateX(${tab.offsetLeft}px)`;
+        pill.style.inlineSize = `${tab.offsetWidth}px`;
+        pill.style.opacity = "1";
+        if (!animate) {
+          pill.getBoundingClientRect();
+          pill.style.transition = "";
+        }
+      }
+
+      function select(index: number, focus = false) {
+        const current = panels.findIndex((panel) => !panel.hidden);
+        movePill(tabs[index], !reduced.matches);
+
+        if (current !== index) {
+          tabs.forEach((tab, i) => {
+            const active = i === index;
+            tab.setAttribute("aria-selected", String(active));
+            tab.tabIndex = active ? 0 : -1;
+            if (panels[i]) panels[i].hidden = !active;
+          });
+          root.dispatchEvent(new CustomEvent("code-tabs:change"));
+        }
+
+        if (focus) tabs[index].focus();
+      }
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () => select(i));
+        tab.addEventListener("keydown", (event) => {
+          const last = tabs.length - 1;
+          if (event.key === "ArrowRight") select(i === last ? 0 : i + 1, true);
+          else if (event.key === "ArrowLeft")
+            select(i === 0 ? last : i - 1, true);
+          else if (event.key === "Home") select(0, true);
+          else if (event.key === "End") select(last, true);
+          else return;
+          event.preventDefault();
+        });
+      });
+
+      const settle = () => {
+        const active =
+          tabs.find((tab) => tab.getAttribute("aria-selected") === "true") ??
+          tabs[0];
+        movePill(active, false);
+      };
+
+      settle();
+      document.fonts?.ready.then(settle);
+      new ResizeObserver(settle).observe(bar);
+    });
+  }
+
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style is:global>
+  .code-tabs-pill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 0;
+    border-radius: var(--ct-radius);
+    background: var(--surface-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--duration-normal) var(--ease-out),
+      inline-size var(--duration-normal) var(--ease-out);
+  }
+
+  button.code-tab {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-subtle);
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  button.code-tab:hover,
+  button.code-tab[aria-selected="true"] {
+    color: var(--text);
+  }
+  button.code-tab:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  .code-tabs-panel[hidden] {
+    display: none;
+  }
+</style>

@@ -1,0 +1,6 @@
+figcaption {
+  margin-block-start: var(--space-sm);
+  font-size: var(--fs-sm);
+  color: var(--text-subtle);
+  text-align: center;
+}

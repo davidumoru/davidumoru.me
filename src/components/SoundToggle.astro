@@ -1,0 +1,93 @@
+---
+import { Icon } from "./ui/Icon/Icon.tsx";
+---
+
+<button
+  id="soundToggle"
+  class="sound-toggle round-button"
+  type="button"
+  aria-pressed="false"
+  aria-label="Toggle interface sound"
+  data-silent
+>
+  <span class="when-on"><Icon name="speakerSimpleHigh" size={16} /></span>
+  <span class="when-off"><Icon name="speakerSimpleSlash" size={16} /></span>
+</button>
+
+<script>
+  import { play, isEnabled, toggle, prime, preload } from "../utils/sound";
+
+  const unlock = () => {
+    prime();
+    window.removeEventListener("pointerdown", unlock, true);
+    window.removeEventListener("keydown", unlock, true);
+  };
+  window.addEventListener("pointermove", preload, { once: true });
+  window.addEventListener("pointerdown", unlock, true);
+  window.addEventListener("keydown", unlock, true);
+
+  const INTERACTIVE = "a[href], button, [role='button'], summary";
+  const HOVERABLE = "a[href], [data-hover-sound]";
+
+  document.addEventListener("click", (event) => {
+    const el = (event.target as HTMLElement).closest<HTMLElement>(INTERACTIVE);
+    if (!el || el.closest("[data-silent]")) return;
+    play(el.dataset.sound || "click");
+  });
+
+  let hovered: HTMLElement | null = null;
+  document.addEventListener("mouseover", (event) => {
+    const el = (event.target as HTMLElement).closest<HTMLElement>(HOVERABLE);
+    if (el === hovered) return;
+    hovered = el;
+    if (!el || el.closest("[data-silent]")) return;
+    play(el.dataset.hoverSound || "hover");
+  });
+
+  function setupToggle() {
+    const btn = document.getElementById("soundToggle");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", String(isEnabled()));
+    btn.addEventListener("click", () => {
+      btn.setAttribute("aria-pressed", String(toggle()));
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupToggle);
+</script>
+
+<style>
+  .sound-toggle {
+    display: none;
+  }
+
+  .when-on,
+  .when-off {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    transition:
+      opacity var(--duration-normal) var(--ease-out),
+      scale var(--duration-normal) var(--ease-out);
+  }
+  .when-on {
+    opacity: 0;
+    scale: 0.5;
+  }
+  .when-off {
+    opacity: 1;
+    scale: 1;
+  }
+  .sound-toggle[aria-pressed="true"] .when-on {
+    opacity: 1;
+    scale: 1;
+  }
+  .sound-toggle[aria-pressed="true"] .when-off {
+    opacity: 0;
+    scale: 0.5;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sound-toggle {
+      display: inline-grid;
+    }
+  }
+</style>

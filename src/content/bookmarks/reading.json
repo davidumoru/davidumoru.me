@@ -1,30 +1,63 @@
 {
-  "name": "Reading List",
-  "order": 9,
+  "name": "Reading",
+  "order": 2,
+  "icon": "bookOpen",
   "bookmarks": [
     {
-      "title": "How to Build Meaningful Relationships After College",
+      "title": "Books that made me think",
+      "url": "https://huyenchip.com/2022/12/27/books-for-every-engineer.html"
+    },
+    {
+      "title": "Build Your Own Database",
+      "url": "https://www.nan.fyi/database"
+    },
+    {
+      "title": "Design rules by Jef Raskin",
+      "url": "https://mprove.de/script/02/raskin/designrules.html"
+    },
+    {
+      "title": "History of Software Design",
+      "url": "https://historyofsoftware.org/"
+    },
+    {
+      "title": "How to build meaningful relationships after college",
       "url": "https://huyenchip.com/2018/11/16/building-meaningful-relationships.html"
     },
     {
-      "title": "Books That Made Me Think (As an Engineer)",
-      "url": "https://huyenchip.com/2022/12/27/books-for-every-engineer.html"
+      "title": "How to build your own Perplexity for any dataset",
+      "url": "https://jnnnthnn.com/how-to-build-your-own-perplexity-for-any-dataset"
+    },
+    {
+      "title": "Many ways to win",
+      "url": "https://stephango.com/moats"
+    },
+    {
+      "title": "Notes on Taste",
+      "url": "https://www.are.na/editorial/notes-on-taste"
+    },
+    {
+      "title": "Rauno's Field Notes",
+      "url": "https://rauno.me/notes"
+    },
+    {
+      "title": "Robotics for software engineers",
+      "url": "https://newsletter.pragmaticengineer.com/p/robotics"
+    },
+    {
+      "title": "The Brand Age",
+      "url": "https://paulgraham.com/brandage.html"
+    },
+    {
+      "title": "The Death of the English Language",
+      "url": "https://www.thealgorithmicbridge.com/p/the-death-of-the-english-language"
     },
     {
       "title": "Thirty Things",
       "url": "https://thirtythings.timiajiboye.com/"
     },
     {
-      "title": "Honesty is Important",
-      "url": "https://thirtythings.timiajiboye.com/1"
-    },
-    {
-      "title": "The Internet Used to Be Fun",
-      "url": "https://projects.kwon.nyc/internet-is-fun/"
-    },
-    {
-      "title": "The Death of the English Language",
-      "url": "https://www.thealgorithmicbridge.com/p/the-death-of-the-english-language"
+      "title": "Vayo: Articles",
+      "url": "https://www.vayo.me/bookmarks/cltpx1nq70001jw1tc90e4ht6"
     }
   ]
 }

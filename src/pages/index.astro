@@ -1,98 +1,210 @@
 ---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import CenteredLayout from "../layouts/CenteredLayout.astro";
-import { Icon } from "../components/Icon/Icon";
-import MusicWidget from "../components/MusicWidget.tsx";
-import LetterboxdWidget from "../components/LetterboxdWidget.tsx";
+import RichLink from "../components/ui/RichLink.astro";
+import yolatIcon from "../assets/logos/yolat.svg";
+import Subscribe from "../components/Subscribe.astro";
+import PlaygroundDeck from "../components/PlaygroundDeck.astro";
+import Bento from "../components/bento/Bento.astro";
+import BentoNow from "../components/bento/BentoNow.astro";
+
+const pfpFiles = Object.entries(
+  import.meta.glob<{ default: ImageMetadata }>(
+    "../assets/pfp/*.{jpg,jpeg,png,webp}",
+    { eager: true },
+  ),
+).sort(([a], [b]) => a.localeCompare(b));
+
+const pfps = await Promise.all(
+  pfpFiles.map(([, mod]) =>
+    getImage({ src: mod.default, width: 112, height: 112 }),
+  ),
+);
+const pfpSrcs = pfps.map((img) => img.src);
 ---
 
 <BaseLayout
   title="Hello"
-  description="I'm David, a developer and designer. I spend my days writing code, designing when it's needed, and figuring out how to make ideas work better on the web."
+  description="David Umoru is a design engineer from Nigeria who obsesses over interfaces until they look, feel, and behave right."
 >
-  <CenteredLayout>
-    <section class="flow">
-      <h1>
-        I'm a developer and designer. I spend my days writing code, designing
-        when needed, and finding better ways to make ideas work on the web.
-      </h1>
-      <div class="widget"><MusicWidget client:visible /></div>
-      <div class="widget"><LetterboxdWidget client:visible /></div>
+  <header class="home-hero">
+    <div class="home-hero-id">
+      <button
+        class="home-hero-pfp"
+        type="button"
+        aria-label="Change photo"
+        data-pfps={JSON.stringify(pfpSrcs)}
+      >
+        <img
+          src={pfpSrcs[0]}
+          alt=""
+          width="112"
+          height="112"
+          draggable="false"
+        />
+      </button>
+      <div class="home-hero-text">
+        <h1 class="home-hero-name">David Umoru</h1>
+        <p class="home-hero-role">Design Engineer</p>
+      </div>
+    </div>
 
-      <h3>Currently</h3>
+    <div class="home-hero-copy">
       <p>
-        I'm a frontend engineer at <a href="https://yolat.com/" target="_blank"
-          >Yolat</a
-        >. Previously, I held various roles at <a
-          href="https://www.linkedin.com/in/david-umoru/"
+        People have called me many things over the years, but most notably, I'm
+        a designer and an engineer. These days, I go by <a
+          href="https://maggieappleton.com/design-engineers"
           target="_blank"
-        >
-          startups</a
+          rel="noopener">design engineer</a
         >.
       </p>
       <p>
-        These days, my focus is on refining the fundamentals of my craft, and
-        figuring how to balance all the aspects of my life without neglecting
-        any of them.
+        My <a href="/work">work</a> mostly revolves around the web, and most of my
+        time goes into how interfaces move and respond. Things I'm trying out end
+        up in the <a href="/lab">lab</a>.
       </p>
       <p>
-        Sometimes I <a href="/posts" target="_self">write</a> about what I'm learning;
-        other times, I just write.
+        At the moment, I work on the product team at{" "}
+        <RichLink
+          href="https://yolat.com"
+          icon={yolatIcon}
+          description="Yolat is a fintech startup building a simple, secure way to send, receive, and manage money across borders."
+        >
+          Yolat
+        </RichLink>.
       </p>
+    </div>
+  </header>
 
-      <h3>More</h3>
-      <div class="contact">
-        <a
-          href="https://playground.davidumoru.me/"
-          target="_blank"
-          class="link"
-        >
-          <Icon icon="arrowRightUp" size="22" /> Visit My Playground
-        </a>
-        <a href="https://cal.com/umoru" target="_blank" class="link">
-          <Icon icon="arrowRightUp" size="22" /> Schedule a Call with Me
-        </a>
-        <a
-          href="https://buymeacoffee.com/theumoru"
-          target="_blank"
-          class="link"
-        >
-          <Icon icon="arrowRightUp" size="22" /> Buy Me a Coffee
-        </a>
-      </div>
-    </section>
-  </CenteredLayout>
+  <div class="bento-slot">
+    <BentoNow server:defer>
+      <Bento slot="fallback" pending={true} />
+    </BentoNow>
+  </div>
+
+  <section class="playground">
+    <h2>Playground</h2>
+    <p class="playground-lead">
+      Creative coding and visual experiments I build for fun.
+    </p>
+    <PlaygroundDeck />
+  </section>
+
+  <div class="newsletter">
+    <Subscribe />
+  </div>
 </BaseLayout>
 
+<script>
+  const KEY = "home-pfp";
+
+  function bindPfp() {
+    const btn = document.querySelector<HTMLButtonElement>("[data-pfps]");
+    const img = btn?.querySelector("img");
+    if (!btn || !img) return;
+
+    const srcs: string[] = JSON.parse(btn.dataset.pfps ?? "[]");
+    if (!srcs.length) return;
+
+    let i = Number.parseInt(localStorage.getItem(KEY) ?? "0", 10);
+    if (!Number.isFinite(i) || i < 0) i = 0;
+    i = i % srcs.length;
+    img.src = srcs[i];
+
+    btn.addEventListener("click", () => {
+      i = (i + 1) % srcs.length;
+      img.src = srcs[i];
+      localStorage.setItem(KEY, String(i));
+    });
+  }
+
+  document.addEventListener("astro:page-load", bindPfp);
+</script>
+
 <style>
-  .link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2em;
-    width: fit-content;
-  }
-
-  .contact {
+  .home-hero-id {
     display: flex;
-    flex-direction: column;
-    gap: 0.5em;
-    margin-top: var(--space-xs);
-  }
-  .widget {
-    margin: var(--space-l) 0 0;
-  }
-  .widget + .widget {
-    margin-top: var(--space-s);
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-md);
   }
 
-  h3 {
-    margin-top: var(--space-xl);
+  .home-hero-pfp {
+    appearance: none;
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    line-height: 0;
   }
-
-  @media (max-width: 639px) {
-    h1 {
-      font-size: var(--fs-4);
-      line-height: var(--lh-4);
+  .home-hero-pfp img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  .home-hero-pfp::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
+  }
+  .home-hero-pfp:active {
+    transform: scale(0.96);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-hero-pfp:active {
+      transform: none;
     }
+  }
+
+  .home-hero-text {
+    text-box: trim-both cap alphabetic;
+  }
+
+  .home-hero-name {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-snug);
+  }
+
+  .home-hero-role {
+    margin: 0;
+    color: var(--text-subtle);
+  }
+
+  .home-hero-copy {
+    margin-block-start: var(--space-3xl);
+  }
+  .home-hero-copy p + p {
+    margin-block-start: var(--space-md);
+  }
+
+  .bento-slot {
+    margin-block-start: var(--space-2xl);
+  }
+
+  .playground {
+    margin-block-start: var(--space-4xl);
+  }
+  .playground-lead {
+    margin-block-start: var(--space-xs);
+    margin-block-end: var(--space-xl);
+  }
+
+  .newsletter {
+    margin-block-start: var(--space-4xl);
   }
 </style>

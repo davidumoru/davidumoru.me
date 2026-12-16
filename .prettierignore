@@ -1,0 +1,5 @@
+dist
+.astro
+node_modules
+pnpm-lock.yaml
+src/assets/fonts/inter

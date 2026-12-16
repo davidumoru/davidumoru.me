@@ -1,0 +1,31 @@
+---
+import { Icon } from "./Icon/Icon.tsx";
+import { codeIcon } from "../../utils/code-icons";
+
+const {
+  class: cls,
+  className,
+  "data-language": lang,
+  "data-title": title,
+  ...rest
+} = Astro.props;
+---
+
+<div class="code-tabs">
+  <div class="code-tabs-head">
+    <div class="code-tabs-bar">
+      <span class="code-tab">
+        <Icon name={codeIcon(lang)} size={16} />
+        {title ?? lang ?? "text"}
+      </span>
+    </div>
+  </div>
+  <div class="code-tabs-panels">
+    <div class="code-tabs-panel">
+      <pre
+        class={cls ?? className}
+        data-language={lang}
+        {...rest}><slot /></pre>
+    </div>
+  </div>
+</div>

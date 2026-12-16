@@ -1,34 +1,131 @@
 {
   "name": "Design & UI",
   "order": 1,
+  "icon": "palette",
   "bookmarks": [
     {
-      "title": "16 Little UI Design Tips That Make a Big Impact",
-      "url": "https://www.adhamdannaway.com/blog/ui-design/ui-design-tips"
+      "title": "A Collection of Design Engineers",
+      "url": "https://maggieappleton.com/design-engineers"
+    },
+    {
+      "title": "A new standard for image sequences on the web",
+      "url": "https://www.daybreak.studio/writing/image-sequence"
+    },
+    {
+      "title": "ASCII Wave",
+      "url": "https://ui.liten.design/docs/ascii-wave"
+    },
+    {
+      "title": "Backstage with Bon Jovi",
+      "url": "https://backstage.bonjovi.com/exhibits"
+    },
+    {
+      "title": "Design Harder",
+      "url": "https://www.designharder.pub/"
+    },
+    {
+      "title": "Details",
+      "url": "https://www.details.so/inspo"
+    },
+    {
+      "title": "Devouring Details: Behind the scenes",
+      "url": "https://devouringdetails.com/resources/behind-scenes"
+    },
+    {
+      "title": "Geist Studio Impact Report 2024",
+      "url": "https://deck.gallery/geist-studio-impact-2024/"
+    },
+    {
+      "title": "Good websites",
+      "url": "https://brianlovin.com/sites"
+    },
+    {
+      "title": "Knowing When to Do Less: Noho's redesign",
+      "url": "https://tympanus.net/codrops/2026/10/15/noho-redesign"
+    },
+    {
+      "title": "La Revoltosa rebrand",
+      "url": "https://www.awwwards.com/la-revoltosa-rebooting-a-70-year-old-spanish-soda-brand-for-the-scroll-generation.html"
+    },
+    {
+      "title": "Laws of UX",
+      "url": "https://lawsofux.com/"
+    },
+    {
+      "title": "LoveFrom Archive",
+      "url": "https://lovefromarchive.com/"
+    },
+    {
+      "title": "Nigh Magazine: Hassan Rahim",
+      "url": "https://nigh.jp/Eng-Issue04-Hassan-Rahim"
+    },
+    {
+      "title": "No more tab bars",
+      "url": "https://itsdpark.com/projects/untitled/index.html"
+    },
+    {
+      "title": "Ornadyne",
+      "url": "https://ornadyne.com/"
+    },
+    {
+      "title": "Recent",
+      "url": "https://recent.design/"
+    },
+    {
+      "title": "RoughNotation",
+      "url": "https://roughnotation.com/"
+    },
+    {
+      "title": "Shaders and plants",
+      "url": "https://matiasgf.dev/posts/shaders-plants"
+    },
+    {
+      "title": "Shades of Halftone",
+      "url": "https://blog.maximeheckel.com/posts/shades-of-halftone/"
+    },
+    {
+      "title": "The Book of Shaders",
+      "url": "https://thebookofshaders.com/"
+    },
+    {
+      "title": "The internet used to be fun",
+      "url": "https://kwon.nyc/internet/"
+    },
+    {
+      "title": "Thumbnail flow animation with GSAP MotionPath",
+      "url": "https://tympanus.net/codrops/2026/06/04/creating-a-thumbnail-flow-animation-with-gsap-motionpath/"
+    },
+    {
+      "title": "UI Labs",
+      "url": "https://www.uilabs.dev/"
+    },
+    {
+      "title": "UI Skills",
+      "url": "https://www.ui-skills.com/"
+    },
+    {
+      "title": "Unpacked",
+      "url": "https://unpacked.danielhowells.com/"
+    },
+    {
+      "title": "userinterface.wiki",
+      "url": "https://www.userinterface.wiki/"
+    },
+    {
+      "title": "Vayo: Cool stuff",
+      "url": "https://www.vayo.me/bookmarks/clublk9rh000113g5qf4tj038"
     },
     {
       "title": "Web Interface Guidelines",
       "url": "https://interfaces.rauno.me/"
     },
     {
-      "title": "Vercel Design Guidelines",
-      "url": "https://vercel.com/design/guidelines"
+      "title": "What Would Goody Do?",
+      "url": "https://whatwouldgoodydo.com/"
     },
     {
-      "title": "A Collection of Design Engineers",
-      "url": "https://maggieappleton.com/design-engineers"
-    },
-    {
-      "title": "Design Engineering",
-      "url": "https://www.floguo.com/notes/design-engineering"
-    },
-    {
-      "title": "Notes on Taste",
-      "url": "https://www.are.na/editorial/notes-on-taste"
-    },
-    {
-      "title": "The Curated Library of Award-Winning UI Patterns",
-      "url": "https://www.inspo.page/"
+      "title": "Zajno Motion Principles",
+      "url": "https://motion.zajno.com/"
     }
   ]
 }

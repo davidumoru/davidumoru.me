@@ -1,0 +1,24 @@
+---
+import "./postcard.css";
+import { PER_PAGE } from "../../utils/guestbook";
+
+const tilts = [-1.2, 0.8, -0.5, 1.3, -1, 0.6, -0.9, 1.1];
+---
+
+{
+  Array.from({ length: PER_PAGE }).map((_, i) => (
+    <div
+      class="postcard skeleton"
+      style={`--rotate: ${tilts[i % tilts.length]}deg`}
+      aria-hidden="true"
+    />
+  ))
+}
+
+<p class="sr-only" role="status">Loading guestbook entries</p>
+
+<style>
+  .skeleton {
+    pointer-events: none;
+  }
+</style>

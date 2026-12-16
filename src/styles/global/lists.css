@@ -1,0 +1,40 @@
+ul,
+ol {
+  padding-inline-start: var(--space-lg);
+}
+
+.prose ul,
+.prose ol {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.prose li {
+  position: relative;
+  padding-inline-start: var(--space-xl);
+}
+
+.prose li + li {
+  margin-block-start: var(--space-sm);
+}
+
+.prose ul > li::before {
+  content: "—";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--primary);
+}
+
+.prose ol {
+  counter-reset: item;
+}
+.prose ol > li {
+  counter-increment: item;
+}
+.prose ol > li::before {
+  content: counter(item) ".";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}

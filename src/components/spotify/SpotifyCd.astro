@@ -1,0 +1,23 @@
+---
+import CdCase from "./CdCase.astro";
+import { getSpotifyEmbed } from "../../utils/spotify";
+
+interface Props {
+  href: string;
+  label: string;
+}
+
+const { href, label } = Astro.props;
+const { thumbnail_url } = await getSpotifyEmbed(href);
+---
+
+<a class="cd" href={href} target="_blank" rel="noopener" aria-label={label}>
+  <CdCase src={thumbnail_url} />
+</a>
+
+<style>
+  .cd {
+    display: block;
+    inline-size: 8.5rem;
+  }
+</style>

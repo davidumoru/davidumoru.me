@@ -1,0 +1,226 @@
+---
+import Figure from "./ui/Figure.astro";
+import type { WorkProject } from "../content.config";
+import { Icon } from "./ui/Icon/Icon.tsx";
+
+interface Props {
+  entry: WorkProject;
+}
+
+const { entry } = Astro.props;
+const { title, year, description, url, caseStudy, cover, coverAlt } =
+  entry.data;
+
+const isExternal = url?.startsWith("http") ?? false;
+const liveAttrs = isExternal ? { target: "_blank", rel: "noopener" } : {};
+
+const caseStudyHref = caseStudy ? `/work/${entry.id}` : undefined;
+const coverTransition = caseStudyHref ? `work-cover-${entry.id}` : undefined;
+---
+
+<article>
+  <div class="cover">
+    {
+      cover ? (
+        <Figure
+          src={cover}
+          alt={coverAlt ?? ""}
+          ratio="16 / 10"
+          width={1280}
+          loading={coverTransition ? "eager" : "lazy"}
+          transitionName={coverTransition}
+        />
+      ) : (
+        <span class="placeholder" />
+      )
+    }
+  </div>
+
+  <div class="meta">
+    <div class="head">
+      <h2 class="title">{title}</h2>
+      <span class="year">{year}</span>
+    </div>
+    <p class="desc">{description}</p>
+
+    <div class="actions">
+      {
+        caseStudyHref ? (
+          <a class="action" href={caseStudyHref}>
+            Read Case Study
+            <Icon
+              name="arrowRight"
+              variant="regular"
+              size={16}
+              className="arrow-x arrow-next"
+            />
+          </a>
+        ) : (
+          <span
+            class="action action--locked"
+            tabindex="0"
+            aria-describedby={`soon-${entry.id}`}
+          >
+            <Icon name="lock" size={16} />
+            Read Case Study
+            <span
+              class="tip"
+              id={`soon-${entry.id}`}
+              role="tooltip"
+              aria-hidden="true"
+            >
+              Still writing
+            </span>
+          </span>
+        )
+      }
+      {
+        url && (
+          <>
+            <span class="divider" aria-hidden="true" />
+            <a class="action" href={url} {...liveAttrs}>
+              View Live Site
+              <Icon
+                name="arrowUpRight"
+                variant="regular"
+                size={16}
+                className="arrow-x arrow-out"
+              />
+            </a>
+          </>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  @media (hover: hover) and (pointer: fine) {
+    .action:hover :global(.arrow-next) {
+      translate: var(--arrow-nudge) 0;
+    }
+    .action:hover :global(.arrow-out) {
+      translate: var(--arrow-nudge) calc(var(--arrow-nudge) * -1);
+    }
+  }
+
+  .cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+  }
+
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+  }
+
+  .meta {
+    margin-block-start: var(--space-md);
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+
+  .title {
+    font-family: var(--font-inter);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-snug);
+  }
+
+  .year {
+    flex-shrink: 0;
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-subtle);
+  }
+
+  .desc {
+    margin-block-start: var(--space-sm);
+    color: var(--text-muted);
+  }
+
+  .actions {
+    margin-block-start: var(--space-md);
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .action:active {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .action:active {
+      scale: none;
+    }
+  }
+
+  .action--locked {
+    position: relative;
+    color: var(--text-subtle);
+    cursor: default;
+  }
+
+  .tip {
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-sm));
+    inset-inline-start: 50%;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    background: var(--text);
+    color: var(--background);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-snug);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    translate: -50% 2px;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      translate var(--duration-fast) var(--ease-out);
+  }
+
+  .action--locked:hover .tip,
+  .action--locked:focus-visible .tip {
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 100ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tip {
+      translate: -50% 0;
+    }
+  }
+
+  a.action:hover,
+  a.action:focus-visible {
+    color: var(--text);
+  }
+
+  .divider {
+    inline-size: 1px;
+    block-size: 1rem;
+    background: var(--border-strong);
+  }
+</style>

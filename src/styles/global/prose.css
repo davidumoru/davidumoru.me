@@ -1,0 +1,19 @@
+.prose > :where(* + *:not(hr)) {
+  margin-block-start: var(--space-md);
+}
+
+.prose
+  > :where(
+    * + :is(.code-tabs, table, .facts),
+    :is(.code-tabs, table, .facts) + *:not(hr, h2, h3, h4)
+  ) {
+  margin-block-start: var(--space-xl);
+}
+
+.prose > :where(* + :is(h2, h3, h4)) {
+  margin-block-start: var(--space-2xl);
+}
+
+.prose > :where(:is(h2, h3, h4) + *:not(hr)) {
+  margin-block-start: var(--space-sm);
+}

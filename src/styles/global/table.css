@@ -1,0 +1,47 @@
+.prose table {
+  --table-inset: var(--tray-inset);
+  --table-radius: var(--radius-md);
+  position: relative;
+  isolation: isolate;
+  inline-size: 100%;
+  padding: 0 var(--table-inset) var(--table-inset);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: calc(var(--table-radius) + var(--table-inset));
+  background: var(--surface);
+  box-shadow: var(--shadow-border);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-sm) var(--space-md);
+  text-align: start;
+  vertical-align: top;
+}
+
+.prose th {
+  white-space: nowrap;
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+.prose td {
+  color: var(--text);
+}
+
+.prose tbody tr + tr td {
+  border-block-start: 1px solid var(--border);
+}
+
+.prose tbody tr:first-child td:first-child::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--space-sm) * 2 + 1lh) var(--table-inset) var(--table-inset);
+  border-radius: var(--table-radius);
+  background: var(--background);
+  box-shadow: var(--shadow-border);
+}

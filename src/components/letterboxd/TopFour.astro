@@ -1,0 +1,130 @@
+---
+import { Image } from "astro:assets";
+import interstellar from "../../assets/film-posters/interstellar.png";
+import hacksawRidge from "../../assets/film-posters/hacksaw-ridge.png";
+import pursuitOfHappyness from "../../assets/film-posters/the-pursuit-of-happyness.png";
+import perksOfBeingAWallflower from "../../assets/film-posters/the-perks-of-being-a-wallflower.png";
+
+const films = [
+  {
+    title: "Interstellar",
+    url: "https://letterboxd.com/film/interstellar/",
+    poster: interstellar,
+  },
+  {
+    title: "Hacksaw Ridge",
+    url: "https://letterboxd.com/film/hacksaw-ridge/",
+    poster: hacksawRidge,
+  },
+  {
+    title: "The Pursuit of Happyness",
+    url: "https://letterboxd.com/film/the-pursuit-of-happyness/",
+    poster: pursuitOfHappyness,
+  },
+  {
+    title: "The Perks of Being a Wallflower",
+    url: "https://letterboxd.com/film/the-perks-of-being-a-wallflower/",
+    poster: perksOfBeingAWallflower,
+  },
+];
+---
+
+<div class="top-four">
+  {
+    films.map((f) => (
+      <a
+        class="top-four__item"
+        href={f.url}
+        target="_blank"
+        rel="noopener"
+        aria-label={f.title}
+      >
+        <span class="top-four__poster">
+          <Image
+            src={f.poster}
+            alt={`${f.title} poster`}
+            widths={[318, 635]}
+            sizes="(max-width: 34rem) 45vw, 196px"
+            loading="lazy"
+          />
+        </span>
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .top-four {
+    --wide: min(52rem, 100vw - 2 * var(--space-lg));
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-md);
+    align-items: start;
+    inline-size: var(--wide);
+    margin-inline: calc((100% - var(--wide)) / 2);
+  }
+
+  .top-four__item {
+    display: block;
+    text-decoration: none;
+  }
+
+  .top-four__poster {
+    position: relative;
+    display: block;
+    aspect-ratio: 635 / 900;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow:
+      0 0 0 2px transparent,
+      var(--shadow-sm);
+    transition: box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .top-four__poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
+  }
+  .top-four__item:hover .top-four__poster,
+  .top-four__item:focus-visible .top-four__poster {
+    box-shadow:
+      0 0 0 2px var(--primary),
+      var(--shadow-sm);
+  }
+  .top-four__poster img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 34rem) {
+    .top-four {
+      display: flex;
+      gap: var(--space-sm);
+      inline-size: auto;
+      margin-inline: calc(var(--space-lg) * -1);
+      padding-inline: var(--space-lg);
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--space-lg);
+      scrollbar-width: none;
+    }
+
+    .top-four::-webkit-scrollbar {
+      display: none;
+    }
+
+    .top-four__item {
+      flex: 0 0 calc((100vw - 2 * var(--space-lg)) / 2.4);
+      scroll-snap-align: start;
+    }
+  }
+</style>

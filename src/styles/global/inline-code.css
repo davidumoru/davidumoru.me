@@ -1,0 +1,8 @@
+code {
+  padding: 0.15em 0.4em;
+  background: var(--surface-hover);
+  border-radius: var(--radius-md);
+  font-family: var(--font-geist-mono);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-sm);
+}

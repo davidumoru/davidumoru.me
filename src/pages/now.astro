@@ -1,104 +1,93 @@
 ---
+import CodeBlock from "../components/ui/CodeBlock.astro";
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import CenteredLayout from "../layouts/CenteredLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { displayDate } from "../lib/longDate";
-import type { CollectionEntry } from "astro:content";
+import { formatDate, toISODate } from "../utils/date";
 
-const posts = await getCollection("now");
+const description =
+  "A running log of what I'm up to, where my head's at, and whatever else.";
 
-posts.sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
+const entries = (await getCollection("now")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
-const timelinePosts = await Promise.all(
-  posts.map(async (post: CollectionEntry<"now">) => {
-    const { Content } = await render(post);
-
-    return {
-      date: post.data.date,
-      ContentComponent: Content,
-    };
-  }),
+const timeline = await Promise.all(
+  entries.map(async (entry) => ({
+    data: entry.data,
+    Content: (await render(entry)).Content,
+  })),
 );
 ---
 
-<BaseLayout
-  title="Now"
-  description="A snapshot of what I'm currently focused on — projects, routines, and ongoing interests."
->
-  <CenteredLayout>
-    <PageHeader title="Now" description="What I'm up to right now" />
-    <div class="timeline">
-      {
-        timelinePosts.map((post) => (
-          <div class="timeline-post">
-            <div class="timeline-marker" />
-            <div class="post-content">
-              <p id="date">{displayDate(post.date)}</p>
-              <div class="content">
-                <post.ContentComponent />
-              </div>
-            </div>
+<BaseLayout title="Now" description={description}>
+  <PageHeader title="Now" description={description} showDescription />
+
+  <ol class="timeline">
+    {
+      timeline.map(({ data, Content }, index) => (
+        <li class:list={["entry", { current: index === 0 }]}>
+          <span class="marker" aria-hidden="true" />
+          <time class="date" datetime={toISODate(data.date)}>
+            {formatDate(data.date)}
+          </time>
+          <div class="prose body">
+            <Content components={{ pre: CodeBlock }} />
           </div>
-        ))
-      }
-    </div>
-  </CenteredLayout>
-
-  <style>
-    .timeline {
-      position: relative;
+        </li>
+      ))
     }
-
-    .timeline::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 5px;
-      width: 2px;
-      background-color: var(--tomato-9);
-    }
-
-    .timeline-post {
-      position: relative;
-      margin-bottom: var(--space-xl);
-    }
-
-    .timeline-post:last-child {
-      margin-bottom: 0;
-    }
-
-    .timeline-marker::before {
-      content: "";
-      position: absolute;
-      top: 5px;
-      width: 12px;
-      height: 12px;
-      background-color: var(--tomato-9);
-    }
-
-    .post-content {
-      padding-left: var(--space-l);
-    }
-
-    .content {
-      margin: var(--space-3xs) 0;
-    }
-
-    .content :global(p) {
-      margin-bottom: var(--space-xs);
-    }
-
-    .content :global(p:last-child) {
-      margin-bottom: 0;
-    }
-
-    #date {
-      color: var(--gray-12);
-      font-weight: 500;
-    }
-  </style>
+  </ol>
 </BaseLayout>
+
+<style>
+  .timeline {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    margin-block-start: var(--space-3xl);
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.28rem 0;
+    inset-inline-start: 4px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .entry {
+    position: relative;
+    padding-inline-start: var(--space-xl);
+    padding-block-end: var(--space-3xl);
+  }
+  .entry:last-child {
+    padding-block-end: 0;
+  }
+
+  .marker {
+    position: absolute;
+    inset-block-start: 0.28rem;
+    inset-inline-start: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--text-subtle);
+  }
+  .entry.current .marker {
+    background: var(--background);
+    box-shadow: inset 0 0 0 1.5px var(--text-subtle);
+  }
+
+  .date {
+    display: block;
+    color: var(--text-subtle);
+    font-size: var(--fs-lg);
+    line-height: 1;
+  }
+
+  .body {
+    margin-block-start: var(--space-lg);
+  }
+</style>

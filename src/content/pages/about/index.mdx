@@ -1,66 +1,395 @@
 ---
 title: About
-description: Who I am and what this site is about
-dateModified: 2025-03-05
-img: ["./adventure.jpeg"]
-imgAlt: Some image I found on Pinterest that looks like an adventure
+description: A little about who I am and this site you're on
+date: 2026-12-16
 ---
 
-If you landed here, it probably means you have questions either about who I am
-or about this site you're on. I'll do my best to answer both.
+import TopFour from "../../../components/letterboxd/TopFour.astro";
+import RichLink from "../../../components/ui/RichLink.astro";
+import artAttack from "../../../assets/logos/art-attack.svg";
+import letterboxd from "../../../assets/logos/letterboxd.svg";
+import google from "../../../assets/logos/google.svg";
+import wallows from "../../../assets/logos/wallows.svg";
+import CdStack from "../../../components/spotify/CdStack.astro";
+import Scatter from "../../../components/about/Scatter.astro";
+import nigeriaFlag from "./nigeria-flag.svg";
+import cinema from "./cinema.webp";
+import manchesterUnited from "./manchester-united.webp";
+import encarta from "./encarta.svg";
+import encartaDark from "./encarta-dark.svg";
+import dellLatitude from "./dell-latitude.webp";
+import crtTv from "./crt-tv.webp";
+import arduino from "./arduino.webp";
+import gearMotor from "./gear-motor.webp";
+import google2008 from "./google-2008.webp";
+import cambridgeCs from "./cambridge-cs.webp";
+import windowsXp from "./windows-xp.svg";
+import msPaint from "./ms-paint.png";
+import python from "./python.svg";
+import notepad from "./notepad.png";
+import html5 from "./html5.svg";
+import css3 from "./css3.svg";
 
-## TL;DR for the people with short attention spans
+If you landed here, it probably means you have questions either about who I am or about this site you're on. I'll do my best to answer both.
 
-I am a developer and freelance designer, based in Nigeria. I've been coding since middle school and designing since elementary school.
-These days I get to do both for work. I've been sharing my work and thoughts here since April 2024.
-You can reach out to me at hey@davidumoru.me.
+## TL;DR
 
----
+<Scatter
+  width={13.5}
+  height={10.5}
+  pieces={[
+    {
+      src: manchesterUnited,
+      alt: "Manchester United crest",
+      x: 8.8,
+      y: 1.5,
+      w: 4.5,
+      r: -6,
+      kind: "icon",
+    },
+    {
+      src: cinema,
+      alt: "An empty cinema with red seats facing the screen",
+      x: 0.5,
+      y: 0.5,
+      w: 9,
+      r: 4,
+      kind: "card",
+    },
+    {
+      src: nigeriaFlag,
+      alt: "Flag of Nigeria",
+      x: 6,
+      y: 5.5,
+      w: 5.5,
+      r: -8,
+      kind: "card",
+    },
+  ]}
+/>
 
-## Extended Bio
+I'm David, a design engineer from Nigeria who's been building things for the web for about as long as I've had a computer.
 
-I was born in the early 2000s in Nigeria, where I still live.
-Growing up, I had early access to a computer and the internet, so I spent a lot of time googling stuff.
-I was always interested in how things were built: games, websites, robots (I watched a lot of sci-fi, lol).
-That curiosity shaped the way I learn: if I find something interesting, I dig into it and figure it out.
+I got introduced to programming in middle school and I've been designing since elementary school.
+These days I get paid to do both. I've been sharing my work and thoughts here since April 2024.
+In my free time, I like to [watch films](https://letterboxd.com/umoru/diary/) and pick up random hobbies.
+At the moment, I'm learning about electronics and embedded systems.
+The quickest way to reach me is probably on X [@theumoru](https://x.com/theumoru), but you can also shoot me an email at [hey@davidumoru.me](mailto:hey@davidumoru.me).
 
-I was also always drawn to art and design. I grew up drawing and painting.
-When I got my first PC (a Dell Latitude running Windows XP) in elementary school, I discovered MS Paint.
-I started playing around with it and spent hours creating pixel art and cartoon characters.
+<Scatter
+  mobile
+  width={20}
+  height={9}
+  pieces={[
+    {
+      src: google2008,
+      alt: "The Google homepage in 2008",
+      x: 0.4,
+      y: 0,
+      w: 7,
+      r: -6,
+      kind: "card",
+    },
+    {
+      src: dellLatitude,
+      alt: "A Dell Latitude laptop running Windows XP",
+      x: 0,
+      y: 1.5,
+      w: 8.5,
+      r: -4,
+    },
+    {
+      src: crtTv,
+      alt: "A Sharp CRT TV with a built-in VCR",
+      x: 6.1,
+      y: 0.1,
+      w: 7.3,
+      r: 4,
+    },
+    {
+      src: cinema,
+      alt: "An empty cinema with red seats facing the screen",
+      x: 15.6,
+      y: 0,
+      w: 4.3,
+      r: 6,
+      kind: "card",
+    },
+    {
+      src: arduino,
+      alt: "An Arduino Uno circuit board",
+      x: 12,
+      y: 4.1,
+      w: 5.8,
+      r: 8,
+    },
+    {
+      src: cambridgeCs,
+      alt: "Cambridge IGCSE Computer Science coursebook",
+      x: 6,
+      y: 4.6,
+      w: 3.3,
+      r: -6,
+      kind: "book",
+    },
+    {
+      src: gearMotor,
+      alt: "A yellow DC gear motor",
+      x: 9.2,
+      y: 5.8,
+      w: 3,
+      r: -18,
+    },
+    {
+      src: nigeriaFlag,
+      alt: "Flag of Nigeria",
+      x: 14.8,
+      y: 6.8,
+      w: 3.4,
+      r: -9,
+      kind: "card",
+    },
+    {
+      src: manchesterUnited,
+      alt: "Manchester United crest",
+      x: 17,
+      y: 5.6,
+      w: 2.8,
+      r: 8,
+      kind: "icon",
+    },
+  ]}
+/>
 
-My first actual introduction to programming was in middle school.
-We had this "Intro to Python" class when I was in 7th grade.
-The class only held about three times, but it was enough to get me interested.
-At this point, I didn't even know much of what it was capable of. I just knew I enjoyed what was happening.
+## The longer version
 
-Later, we had (yet another three-or-so-class) crash course in web development.
-It was on the fundamentals of HTML and CSS.
-This time, I actually somewhat understood how it worked and what it was capable of.
-From there, I started building static websites for fun.
-I was also designing user interfaces (in MS Paint!) for the websites I was building.
-I didn't even know UI design was a thing back then.
+<Scatter
+  side="left"
+  width={17}
+  height={11}
+  pieces={[
+    {
+      src: arduino,
+      alt: "An Arduino Uno circuit board",
+      x: 1,
+      y: 0.5,
+      w: 11,
+      r: -5,
+    },
+    {
+      src: gearMotor,
+      alt: "A yellow DC gear motor",
+      x: 10,
+      y: 4,
+      w: 6.5,
+      r: -12,
+    },
+  ]}
+/>
 
-By high school, I'd moved on to more advanced tools. I started with CorelDRAW for vector work,
-then switched to Illustrator in college when someone recommended it. Figured I'd give it a shot.
-These days I'm trying to do my work in Figma, though I still switch between tools depending on the project.
-Programming-wise, I got more serious about it in high school, especially while prepping for my Cambridge O' Levels.
+I was born in the early 2000s in Nigeria, where I still live. Growing up, I had access to the internet and a computer,
+so I spent a lot of my childhood googling how different things worked and tinkering with things I could.
+When I found something interesting, I'd dig in and try to figure it out. Which is how I still learn today.
 
-So when it came time to pick a college major, Computer Science felt like the obvious choice.
-And now, that's what keeps me employed :)
+<Scatter
+  width={20}
+  height={17}
+  pieces={[
+    {
+      src: google2008,
+      alt: "The Google homepage in 2008",
+      x: 0,
+      y: 0.5,
+      w: 10.5,
+      r: -5,
+      kind: "card",
+    },
+    {
+      src: crtTv,
+      alt: "A Sharp CRT TV with a built-in VCR",
+      x: 9,
+      y: 0,
+      w: 11,
+      r: 4,
+    },
+    {
+      src: dellLatitude,
+      alt: "A Dell Latitude laptop running Windows XP",
+      x: 0,
+      y: 5.5,
+      w: 14,
+      r: -3,
+    },
+  ]}
+/>
 
-## About this Site
+Art came first. I grew up drawing and painting and it was something I really loved doing.
+One of my favorite shows then was <RichLink href="https://en.wikipedia.org/wiki/Art_Attack" icon={artAttack} description="A British children's television programme revolving around art, originally hosted by Neil Buchanan on CITV from 1990 to 2007.">Art Attack</RichLink>.
+I was that kid that had the front and back inside covers of his books filled with doodles and sketches. In elementary school, my brother passed down his old computer, a
+Dell Latitude running Windows XP, to me, and I discovered MS Paint. I'd lose hours to making raster art and drawing my favorite cartoon characters.
 
-This site is my little corner of the internet. I'm constantly tweaking it to improve the experience.
-I post nicheless notes on whatever catches my interest, and once in a while, I write longer pieces about software or design.
+<Scatter
+  side="left"
+  width={12.5}
+  height={12}
+  pieces={[
+    { src: python, alt: "Python logo", x: 0.3, y: 0.3, w: 3.2, r: -6 },
+    {
+      src: encarta,
+      dark: encartaDark,
+      alt: "Microsoft Encarta logo",
+      x: 4,
+      y: 0,
+      w: 4.5,
+      r: 5,
+    },
+    { src: windowsXp, alt: "Windows XP logo", x: 9.2, y: 1, w: 3.2, r: 8 },
+    {
+      src: msPaint,
+      alt: "Microsoft Paint icon from Windows XP",
+      x: 1.5,
+      y: 4.5,
+      w: 3,
+      r: -4,
+      pixel: true,
+    },
+    {
+      src: notepad,
+      alt: "Notepad icon from Windows XP",
+      x: 5.4,
+      y: 4.8,
+      w: 3,
+      r: 6,
+      pixel: true,
+    },
+    { src: html5, alt: "HTML5 logo", x: 9.2, y: 5, w: 3.2, r: -5 },
+    { src: css3, alt: "CSS3 logo", x: 3.5, y: 8.2, w: 3.2, r: 4 },
+  ]}
+/>
 
-Writing is still relatively new to me, but I've found it helps me understand my own thoughts better.
-If nothing else, it's a record of what I was thinking about at any given time.
+In the 7th grade, we had this "Intro to Python" class which was my first introduction to programming. It was a three-session class, I think,
+but it was enough to hook me, even though I barely understood its capabilities; I just liked what was happening.
+For my extracurricular activities in school, I was in both JETS Club, where I had the opportunity to assemble my first computer, and the Arts Club.
 
-For a more technical breakdown of how I built this site, check out [/colophon](/colophon).
+<Scatter
+  width={12}
+  height={17}
+  pieces={[
+    {
+      src: cambridgeCs,
+      alt: "Cambridge IGCSE Computer Science coursebook",
+      x: 1.5,
+      y: 4.5,
+      w: 9.5,
+      r: 5,
+      kind: "book",
+    },
+  ]}
+/>
 
-## Directory
+Fast forward a few months, and we had yet another short, three-or-so-session class on "Intro to Web Development." The class taught the very basics of HTML and CSS.
+My interest was piqued, yet again. This time, it made a lot more sense and I somewhat knew what it was capable of.
+From that point on, I started making little static sites for fun. I would also go on to start designing interfaces (in MS Paint btw) for sites I wanted to build.
+Around this time, the <RichLink href="https://support.google.com/csfirst/answer/15848549" icon={google} description="A free computer science curriculum from Google that taught kids to code with Scratch, from 2013 until it shut down in 2025.">CS First</RichLink> Club was also introduced, which temporarily became my new extracurricular activity.
 
-If you made it this far, check out my other pages in [/directory](/directory).
+In high school, I had to take Cambridge computer science classes which deepened my knowledge of computers and also made me learn a lot more about programming.
+I also picked up more advanced design tools and taught myself to use them. I had a whole 3D modelling, video editing, motion design, and photography phase but that's a story for another time.
+When it was time to pick a college major, Computer Science felt like the obvious choice, and now, that's what keeps me employed.
+I've since had the opportunity to build things professionally with a lot of wonderful people and brands.
 
-Or reach out. I'm always open to conversations about interesting projects, design challenges, or collaboration opportunities.
-Even if you just want to say hi, my inbox is open: hey@davidumoru.me
+## A bit more
+
+Music and film are two of my favorite mediums.
+I don't really have a preferred genre of music so much as a favorite that resets every couple of days, but I like songs by bands or that sound like they were made by a band.
+My most listened to artist at the moment is <RichLink href="https://open.spotify.com/artist/0NIPkIjTV8mB795yEIiPYL" icon={wallows} description="Wallows is an American alternative rock band based in Los Angeles composed of Dylan Minnette, Braeden Lemasters, and Cole Preston.">Wallows</RichLink>.
+
+These are some of my top artists according to Spotify:
+
+<CdStack
+  cds={[
+    {
+      href: "https://open.spotify.com/artist/0NIPkIjTV8mB795yEIiPYL",
+      name: "Wallows",
+    },
+    {
+      href: "https://open.spotify.com/artist/2FXC3k01G6Gw61bmprjgqS",
+      name: "Hozier",
+    },
+    {
+      href: "https://open.spotify.com/artist/3wcj11K77LjEY1PkEazffa",
+      name: "Burna Boy",
+    },
+    {
+      href: "https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x",
+      name: "Kanye West",
+    },
+    {
+      href: "https://open.spotify.com/artist/1r1uxoy19fzMxunt3ONAkG",
+      name: "Phoebe Bridgers",
+    },
+    {
+      href: "https://open.spotify.com/artist/4gzpq5DPGxSnKTe4SA8HAU",
+      name: "Coldplay",
+    },
+    {
+      href: "https://open.spotify.com/artist/0upXUo04k4k8bGVSkmgrSc",
+      name: "Aṣa",
+    },
+    {
+      href: "https://open.spotify.com/artist/6qqNVTkY8uBg9cP3Jd7DAH",
+      name: "Billie Eilish",
+    },
+    {
+      href: "https://open.spotify.com/artist/3rWZHrfrsPBxVy692yAIxF",
+      name: "WILLOW",
+    },
+    {
+      href: "https://open.spotify.com/artist/3qnGvpP8Yth1AqSBMqON5x",
+      name: "Leon Bridges",
+    },
+    {
+      href: "https://open.spotify.com/artist/5SXEylV07TC57eanSxxg4R",
+      name: "Stick Figure",
+    },
+    {
+      href: "https://open.spotify.com/artist/1cnBVQulaNSvbind6A0dVD",
+      name: "The Cavemen.",
+    },
+    {
+      href: "https://open.spotify.com/artist/08GQAI4eElDnROBrJRGE0X",
+      name: "Fleetwood Mac",
+    },
+    {
+      href: "https://open.spotify.com/artist/6USv9qhCn6zfxlBQIYJ9qs",
+      name: "Dominic Fike",
+    },
+    {
+      href: "https://open.spotify.com/artist/2sil8z5kiy4r76CRTXxBCA",
+      name: "The Goo Goo Dolls",
+    },
+    {
+      href: "https://open.spotify.com/artist/3HedFe4b2Nqeg1CEzmt6ZI",
+      name: "Marino",
+    },
+    {
+      href: "https://open.spotify.com/artist/33NVpKoXjItPwUJTMZIOiY",
+      name: "David Kushner",
+    },
+    {
+      href: "https://open.spotify.com/artist/2h93pZq0e7k5yf4dywlkpM",
+      name: "Frank Ocean",
+    },
+  ]}
+/>
+
+Right now, these four films stay pinned on my <RichLink href="https://letterboxd.com/umoru/" icon={letterboxd} description="A film discovery platform where members log, rate, and review the films they watch.">Letterboxd</RichLink> as my four favorites:
+
+<TopFour />
+
+## About this site
+
+This is my corner of the internet. I'm constantly tweaking it to improve the experience. I post nicheless [notes](/posts) on whatever catches my attention,
+and every so often a longer piece on software or design. Writing is still fairly new to me, but it's the best way I've found to understand what I think,
+and a decent record of what I was thinking about at any given moment.
+
+For information about the technology and tools behind the site, visit [/colophon](/colophon). To see what I've been up to lately, check out my [now page](/now).

@@ -1,131 +1,174 @@
-import { defineCollection, z } from "astro:content";
-import { glob } from "astro/loaders";
+import {
+  defineCollection,
+  type CollectionEntry,
+  type SchemaContext,
+} from "astro:content";
+import { file, glob } from "astro/loaders";
+import { z } from "astro/zod";
 
-export const collections = {
-  projects: defineCollection({
-    loader: glob({
-      pattern: "**/[^_]*.{md,mdx}",
-      base: "./src/content/projects",
-    }),
-    schema: z.object({
+const coverFields = ({ image }: SchemaContext) => ({
+  cover: z.union([z.url(), image()]).optional(),
+  coverAlt: z.string().optional(),
+});
+
+const pages = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/pages" }),
+  schema: (ctx) =>
+    z.object({
       title: z.string(),
-      year: z.number(),
-      description: z.string(),
-      role: z.string().optional(),
-      location: z.string().optional(),
-      technologies: z.string().optional(),
-      githubUrl: z.string().url().optional(),
-      demoUrl: z.string().url().optional(),
-      images: z
+      description: z.string().optional(),
+      date: z.coerce.date().optional(),
+      ...coverFields(ctx),
+    }),
+});
+
+const posts = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/posts" }),
+  schema: (ctx) =>
+    z.object({
+      title: z.string(),
+      description: z.string().optional(),
+      date: z.coerce.date(),
+      status: z.enum(["live", "archive", "draft"]).default("live"),
+      ...coverFields(ctx),
+    }),
+});
+
+const now = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/now" }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+  }),
+});
+
+const lab = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/lab" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    date: z.coerce.date(),
+    status: z.enum(["live", "draft"]).default("live"),
+    reference: z.object({ label: z.string(), url: z.url() }).optional(),
+  }),
+});
+
+const workBase = {
+  title: z.string(),
+  description: z.string(),
+  year: z.number(),
+  url: z.string().optional(),
+  order: z.number().default(0),
+  status: z.enum(["live", "draft"]).default("live"),
+};
+
+const work = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/work" }),
+  schema: (ctx) =>
+    z.discriminatedUnion("kind", [
+      z.object({
+        kind: z.literal("project"),
+        ...workBase,
+        role: z.string().optional(),
+        caseStudy: z.boolean().default(false),
+        ...coverFields(ctx),
+      }),
+      z.object({
+        kind: z.literal("play"),
+        ...workBase,
+        color: z.string(),
+      }),
+    ]),
+});
+
+const scraps = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/scraps" }),
+});
+
+const webrings = defineCollection({
+  loader: glob({
+    pattern: "**/[^_]*.{md,mdx}",
+    base: "./src/content/webrings",
+  }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    url: z.url(),
+    prev: z.url(),
+    next: z.url(),
+    color: z.string(),
+  }),
+});
+
+const books = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/books" }),
+  schema: z.object({
+    title: z.string(),
+    author: z.string(),
+    cover: z.url(),
+  }),
+});
+
+const bookmarks = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "./src/content/bookmarks" }),
+  schema: z.object({
+    name: z.string(),
+    order: z.number().default(0),
+    icon: z.string().optional(),
+    bookmarks: z.array(
+      z.object({
+        title: z.string(),
+        url: z.url(),
+      }),
+    ),
+  }),
+});
+
+const gallery = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.md", base: "./src/content/gallery" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.coerce.date().optional(),
+      order: z.number().default(0),
+      photos: z
         .array(
           z.object({
-            url: z.string(),
-            alt: z.string().optional(),
+            src: image(),
+            alt: z.string(),
           }),
         )
-        .optional(),
+        .min(1),
     }),
+});
+
+const playlists = defineCollection({
+  loader: file("src/content/playlists.json"),
+  schema: z.object({
+    url: z.url(),
+    note: z.string().optional(),
+    order: z.number().default(0),
   }),
-  posts: defineCollection({
-    loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/posts" }),
-    schema: ({ image }) =>
-      z.object({
-        title: z.string(),
-        description: z.string(),
-        datePublished: z.date(),
-        dateModified: z.date().optional(),
-        type: z.enum(["personal", "technical"]),
-        img: image().array().optional(),
-        imgAlt: z.string().optional(),
-        features: z
-          .object({
-            name: z.string(),
-            url: z.string().url(),
-          })
-          .array()
-          .optional(),
-      }),
-  }),
-  pages: defineCollection({
-    loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/pages" }),
-    schema: ({ image }) =>
-      z.object({
-        title: z.string(),
-        description: z.string(),
-        datePublished: z.date().optional(),
-        dateModified: z.date().optional(),
-        img: image().array().optional(),
-        imgAlt: z.string().optional(),
-      }),
-  }),
-  now: defineCollection({
-    loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/now" }),
-    schema: () =>
-      z.object({
-        date: z.date(),
-      }),
-  }),
-  webrings: defineCollection({
-    loader: glob({
-      pattern: "**/[^_]*.{md,mdx}",
-      base: "./src/content/webrings",
-    }),
-    schema: z.object({
-      title: z.string(),
-      description: z.string(),
-      url: z.string().url(),
-      prev: z.string().url(),
-      next: z.string().url(),
-      color: z.string(),
-    }),
-  }),
-  lab: defineCollection({
-    loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/lab" }),
-    schema: ({ image }) =>
-      z.object({
-        title: z.string(),
-        description: z.string(),
-        datePublished: z.date(),
-        componentKey: z.string(),
-        coverImage: image().optional(),
-        coverAlt: z.string().optional(),
-        repositoryUrl: z.string().url().optional(),
-        draft: z.boolean().optional().default(false),
-      }),
-  }),
-  books: defineCollection({
-    loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/books" }),
-    schema: z.object({
-      title: z.string(),
-      author: z.string(),
-      coverUrl: z.string().url(),
-      reviewUrl: z.string().url().optional(),
-    }),
-  }),
-  zibaldone: defineCollection({
-    loader: glob({
-      pattern: "**/[^_]*.{md,mdx}",
-      base: "./src/content/zibaldone",
-    }),
-    schema: z.object({
-      month: z.string(),
-    }),
-  }),
-  bookmarks: defineCollection({
-    loader: glob({
-      pattern: "**/*.json",
-      base: "./src/content/bookmarks",
-    }),
-    schema: z.object({
-      name: z.string(),
-      order: z.number(),
-      bookmarks: z.array(
-        z.object({
-          title: z.string(),
-          url: z.string().url(),
-          favicon: z.string().optional(),
-        }),
-      ),
-    }),
-  }),
+});
+
+export const collections = {
+  pages,
+  posts,
+  now,
+  lab,
+  work,
+  books,
+  webrings,
+  scraps,
+  bookmarks,
+  gallery,
+  playlists,
+};
+
+type WorkEntry = CollectionEntry<"work">;
+export type WorkProject = Omit<WorkEntry, "data"> & {
+  data: Extract<WorkEntry["data"], { kind: "project" }>;
+};
+export type WorkPlay = Omit<WorkEntry, "data"> & {
+  data: Extract<WorkEntry["data"], { kind: "play" }>;
 };

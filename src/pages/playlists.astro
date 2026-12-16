@@ -1,0 +1,72 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import CdCase from "../components/spotify/CdCase.astro";
+import { getPlaylist } from "../utils/playlists";
+
+const description =
+  "Songs I keep on repeat, bundled into playlists for different moods.";
+
+const playlists = await Promise.all(
+  (await getCollection("playlists"))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(getPlaylist),
+);
+---
+
+<BaseLayout title="Playlists" description={description}>
+  <PageHeader title="Playlists" description={description} showDescription />
+
+  <ul class="grid">
+    {
+      playlists.map((playlist) => (
+        <li>
+          <a class="tile" href={playlist.url} target="_blank" rel="noopener">
+            <CdCase src={playlist.cover} />
+            <span class="name">{playlist.title}</span>
+            {playlist.note && <span class="note">{playlist.note}</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-xl) var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tile {
+    --case-gap: var(--space-xs);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .name {
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-snug);
+    color: var(--text);
+  }
+
+  .note {
+    font-size: var(--fs-sm);
+    line-height: var(--lh-snug);
+    color: var(--text-subtle);
+  }
+
+  .tile:focus-visible :global(.case) {
+    outline: 2px solid var(--text-subtle);
+    outline-offset: 2px;
+  }
+</style>

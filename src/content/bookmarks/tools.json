@@ -1,42 +1,47 @@
 {
-  "name": "Tools & Utilities",
-  "order": 7,
+  "name": "Tools",
+  "order": 5,
+  "icon": "wrench",
   "bookmarks": [
     {
-      "title": "Pickle AI",
-      "url": "https://app.getpickle.ai/signup"
+      "title": "Atlas",
+      "url": "https://atlasformac.com/"
     },
     {
-      "title": "iroh - Fast File Transfer",
+      "title": "before-and-after",
+      "url": "https://www.jm.sv/before-and-after"
+    },
+    {
+      "title": "Caustic",
+      "url": "https://caustic.wtf/"
+    },
+    {
+      "title": "Gradient Avatars",
+      "url": "https://avatars.outpacestudios.com/"
+    },
+    {
+      "title": "iroh sendme",
       "url": "https://www.iroh.computer/sendme"
     },
     {
-      "title": "Whisper - Secure File Sharing",
-      "url": "https://whisper-convex.vercel.app/"
-    },
-    {
-      "title": "ytfocusmode - YouTube Focus Mode",
-      "url": "https://github.com/amitdevv/ytfocusmode"
-    },
-    {
-      "title": "datatochart.com",
-      "url": "https://jordienric.com/writing/datatochartcom"
-    },
-    {
-      "title": "EasyEdit - Edit Images with One Prompt",
-      "url": "https://www.easyedit.io/"
+      "title": "Mark's Overprinter",
+      "url": "https://thinkmake.github.io/overprinter.markhurrell.com/"
     },
     {
       "title": "My Life in Weeks",
       "url": "https://life-in-weeks.jeremyrobertjones.com/"
     },
     {
-      "title": "37signals",
-      "url": "https://37signals.com/"
+      "title": "resurface.blog",
+      "url": "https://resurface.blog/"
     },
     {
-      "title": "InstaGallery",
-      "url": "https://www.insta.gallery/"
+      "title": "Simon Willison's tools",
+      "url": "https://tools.simonwillison.net/"
+    },
+    {
+      "title": "VERT",
+      "url": "https://vert.sh/"
     }
   ]
 }

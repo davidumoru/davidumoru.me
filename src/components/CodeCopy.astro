@@ -1,0 +1,115 @@
+---
+import { Icon } from "./ui/Icon/Icon.tsx";
+---
+
+<template data-code-copy-template>
+  <button type="button" class="code-copy" aria-label="Copy code" data-silent>
+    <span class="ic ic-copy"><Icon name="copy" size={16} /></span>
+    <span class="ic ic-check"
+      ><Icon name="check" variant="regular" size={16} /></span
+    >
+  </button>
+</template>
+
+<script>
+  import { play } from "../utils/sound";
+
+  function setup() {
+    const template = document.querySelector<HTMLTemplateElement>(
+      "[data-code-copy-template]",
+    )?.content.firstElementChild;
+    if (!template) return;
+
+    document.querySelectorAll<HTMLElement>(".code-tabs").forEach((root) => {
+      const head = root.querySelector<HTMLElement>(".code-tabs-head");
+      if (!head) return;
+
+      const button = template.cloneNode(true) as HTMLButtonElement;
+      head.appendChild(button);
+
+      let timer = 0;
+      button.addEventListener("click", async () => {
+        const code = root.querySelector(".code-tabs-panel:not([hidden]) code");
+        try {
+          await navigator.clipboard.writeText(code?.textContent ?? "");
+          play("copy");
+          button.classList.add("copied");
+          window.clearTimeout(timer);
+          timer = window.setTimeout(
+            () => button.classList.remove("copied"),
+            1500,
+          );
+        } catch {}
+      });
+      root.addEventListener("code-tabs:change", () => {
+        button.classList.remove("copied");
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style is:global>
+  .code-copy {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--space-xl);
+    block-size: var(--space-xl);
+    padding: 0;
+    border: none;
+    border-radius: var(--ct-radius);
+    background: transparent;
+    color: var(--text-subtle);
+    cursor: pointer;
+    transition:
+      background var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .code-copy.copied {
+    color: var(--text);
+  }
+
+  .code-copy:active {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .code-copy:active {
+      scale: none;
+    }
+  }
+
+  .ic {
+    grid-area: 1 / 1;
+    display: inline-grid;
+    place-items: center;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
+      filter var(--duration-fast) var(--ease-out);
+  }
+  .ic-check {
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(4px);
+  }
+  .code-copy.copied .ic-copy {
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(4px);
+  }
+  .code-copy.copied .ic-check {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .code-copy:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+  }
+</style>

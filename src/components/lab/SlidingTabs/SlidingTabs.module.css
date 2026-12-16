@@ -1,0 +1,78 @@
+.stage {
+  display: grid;
+  place-items: center;
+}
+
+.bar {
+  --pad: var(--space-xs);
+  --radius: var(--radius-2xl);
+
+  display: inline-flex;
+  gap: var(--space-xs);
+  padding: var(--pad);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-border);
+}
+
+.tab {
+  position: relative;
+  padding: var(--space-sm) var(--space-lg);
+  border: none;
+  border-radius: calc(var(--radius) - var(--pad));
+  background: transparent;
+  color: var(--text-subtle);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  outline: 2px solid transparent;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.tab[data-active] {
+  color: var(--text);
+}
+
+.tab:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--text-subtle),
+    0 0 0 4px color-mix(in oklch, var(--text) 12%, transparent);
+}
+
+.pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--surface-active);
+  box-shadow: var(--shadow-sm);
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:not([data-active]):hover {
+    color: var(--text-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}
+
+@media (max-width: 32rem) {
+  .bar {
+    display: flex;
+    width: 100%;
+  }
+
+  .tab {
+    flex: 1;
+    min-width: 0;
+    padding-inline: var(--space-xs);
+  }
+}

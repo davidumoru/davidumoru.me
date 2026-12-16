@@ -1,0 +1,242 @@
+---
+const href = "https://playground.davidumoru.me";
+const clips = [
+  "https://umorucdn.xyz/image-trail.mp4",
+  "https://umorucdn.xyz/3d-photo-carousel.mp4",
+  "https://umorucdn.xyz/hover-preview.mp4",
+  "https://umorucdn.xyz/vertical-text-reveal.mp4",
+  "https://umorucdn.xyz/3d-hover-transform.mp4",
+  "https://umorucdn.xyz/shader-orb.mp4",
+];
+
+const marqueeClips = [...clips, ...clips];
+---
+
+<div class="deck">
+  <a
+    class="frame"
+    href={href}
+    aria-label="Step into the playground"
+    target="_blank"
+    rel="noopener"
+  >
+    <div class="stage" style={`--n:${clips.length}`}>
+      {
+        clips.map((src, i) => (
+          <div class="card" style={`--i:${i}`} data-hover-sound="hover">
+            <video src={src} loop muted playsinline preload="none" />
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="track">
+        {
+          marqueeClips.map((src) => (
+            <div class="card">
+              <video src={src} loop muted playsinline preload="none" />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </a>
+</div>
+
+<script>
+  function setup() {
+    document.querySelectorAll<HTMLElement>(".deck").forEach((deck) => {
+      const videos = [...deck.querySelectorAll("video")];
+      let inView = false;
+      const sync = () =>
+        videos.forEach((v) =>
+          inView && v.checkVisibility() ? v.play().catch(() => {}) : v.pause(),
+        );
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          sync();
+        },
+        { threshold: 0.1 },
+      );
+      io.observe(deck);
+      const mq = matchMedia("(max-width: 40rem)");
+      mq.addEventListener("change", sync);
+      document.addEventListener(
+        "astro:before-swap",
+        () => {
+          io.disconnect();
+          mq.removeEventListener("change", sync);
+        },
+        { once: true },
+      );
+    });
+  }
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style>
+  .deck {
+    --card-edge-strong: oklch(0 0 0 / 0.13);
+    inline-size: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .frame {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 1120px;
+    margin-inline: auto;
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .card video {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
+    pointer-events: none;
+    transition: box-shadow var(--duration-slow) var(--ease-out);
+  }
+
+  .stage {
+    --gap-z: 128px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(5000px) rotateX(-14deg) rotateY(40deg);
+    translate: -9px 0;
+    block-size: 364px;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  :global(.dark) .deck {
+    --card-edge-strong: oklch(0 0 0 / 0.1);
+  }
+
+  :global(.dark) .stage .card {
+    box-shadow:
+      0 0 0 1px oklch(1 0 0 / 0.06),
+      0 20px 25px -5px oklch(0 0 0 / 0.3),
+      0 8px 10px -6px oklch(0 0 0 / 0.3);
+  }
+  :global(.dark) .marquee .card {
+    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.06);
+  }
+
+  .stage .card {
+    --o: calc(var(--i) - (var(--n) - 1) / 2);
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 320px;
+    box-shadow: var(--shadow-xl);
+    transform: translate(-50%, -50%) translateZ(calc(var(--o) * var(--gap-z)));
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .stage .card:active {
+    transform: translate(-50%, -50%) translateZ(calc(var(--o) * var(--gap-z)))
+      translateY(-18px) scale(0.98);
+  }
+
+  .marquee {
+    display: none;
+    overflow: hidden;
+    padding-block: 1px;
+    margin-block: -1px;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-mask: linear-gradient(
+      90deg,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+    mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .track {
+    display: flex;
+    inline-size: max-content;
+    animation: deck-marquee 34s linear infinite;
+  }
+  .marquee .card {
+    flex: 0 0 auto;
+    inline-size: 280px;
+    margin-inline-end: var(--space-md);
+    box-shadow: 0 0 0 1px var(--image-outline);
+  }
+  .marquee .card::after {
+    content: none;
+  }
+  @keyframes deck-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .stage {
+      display: none;
+    }
+    .marquee {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+    }
+    .marquee {
+      overflow-x: auto;
+    }
+    .stage:hover {
+      --gap-z: 128px;
+      transform: perspective(5000px) rotateX(-14deg) rotateY(40deg);
+    }
+    .stage .card:hover,
+    .stage .card:hover ~ .card,
+    .stage .card:active {
+      transform: translate(-50%, -50%) translateZ(calc(var(--o) * var(--gap-z)));
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stage:hover {
+      --gap-z: 168px;
+      transform: perspective(5000px) rotateX(-10deg) rotateY(32deg);
+    }
+    .stage .card:hover {
+      transform: translate(-50%, -50%) translateZ(calc(var(--o) * var(--gap-z)))
+        translateY(-18px);
+    }
+    .stage .card:hover::after {
+      box-shadow: inset 0 0 0 1px var(--card-edge-strong);
+    }
+    .stage .card:hover ~ .card {
+      transform: translate(-50%, -50%)
+        translateZ(calc(var(--o) * var(--gap-z) + 56px));
+    }
+    .marquee:hover .track {
+      animation-play-state: paused;
+    }
+  }
+</style>

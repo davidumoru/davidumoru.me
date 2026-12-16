@@ -1,14 +1,10 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
-import PostLayout from "../layouts/PostLayout.astro";
-
-export interface Props {
-  page: CollectionEntry<"pages">;
-}
+import CodeBlock from "../components/ui/CodeBlock.astro";
+import { getCollection, render } from "astro:content";
+import ProseLayout from "../layouts/ProseLayout.astro";
 
 export async function getStaticPaths() {
   const pages = await getCollection("pages");
-
   return pages.map((page) => ({
     params: { id: page.id },
     props: { page },
@@ -16,19 +12,17 @@ export async function getStaticPaths() {
 }
 
 const { page } = Astro.props;
-const { data } = page;
 const { Content } = await render(page);
 ---
 
-<PostLayout
-  title={data.title}
-  description={data.description}
-  datePublished={data.datePublished}
-  dateModified={data.dateModified}
-  img={data.img}
-  imgAlt={data.imgAlt}
-  ogAlt={data.imgAlt}
-  hideDisclaimer={true}
+<ProseLayout
+  title={page.data.title}
+  description={page.data.description}
+  date={page.data.date}
+  dateLabel="Last updated"
+  cover={page.data.cover}
+  coverAlt={page.data.coverAlt}
+  showDescription
 >
-  <Content />
-</PostLayout>
+  <Content components={{ pre: CodeBlock }} />
+</ProseLayout>

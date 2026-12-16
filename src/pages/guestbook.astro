@@ -1,25 +1,14 @@
 ---
 export const prerender = false;
-import { db, GuestBook, Stamps, desc, eq, asc } from "astro:db";
+
 import BaseLayout from "../layouts/BaseLayout.astro";
-import GuestbookEntry from "../components/Guestbook/GuestbookEntry.astro";
-import AlertMessage from "../components/Guestbook/AlertMessage.astro";
-import Pagination from "../components/Guestbook/Pagination.astro";
-import GuestbookForm from "../components/Guestbook/GuestbookForm.astro";
+import Wall from "../components/guestbook/Wall.astro";
+import Skeleton from "../components/guestbook/Skeleton.astro";
+import Alert from "../components/guestbook/Alert.astro";
+import Form from "../components/guestbook/Form.astro";
 import PageHeader from "../components/PageHeader.astro";
-import defaultStampAsset from "../../public/stamps/default.jpg";
-
-const PER_PAGE = 19;
-
-const generateOptimizedCloudinaryUrl = (url: string) => {
-  const uploadMarker = "/image/upload/";
-  const index = url.indexOf(uploadMarker);
-  if (index === -1) return url;
-  const baseUrl = url.substring(0, index + uploadMarker.length);
-  const imagePath = url.substring(index + uploadMarker.length);
-  const transformation = "w_300,h_375,c_fill,f_auto,q_auto:eco,dpr_auto/";
-  return `${baseUrl}${transformation}${imagePath}`;
-};
+import { turso } from "../utils/turso";
+import { getStampCountries } from "../utils/countries";
 
 if (Astro.request.method === "POST") {
   const contentType = Astro.request.headers.get("content-type");
@@ -28,44 +17,22 @@ if (Astro.request.method === "POST") {
   }
 
   const formData = await Astro.request.formData();
-  const honeypot = (formData.get("website") as string)?.trim();
+
+  // Answers success so bots get no failure signal to iterate against.
+  const honeypot = formData.get("special");
+  if (typeof honeypot === "string" && honeypot.trim()) {
+    return Astro.redirect("/guestbook?success=message_added");
+  }
+
   const author = (formData.get("author") as string)?.trim();
   const link = (formData.get("link") as string)?.trim();
   const content = (formData.get("content") as string)?.trim();
   const country = (formData.get("country") as string)?.trim();
 
-  if (honeypot) {
-    return Astro.redirect("/guestbook?success=message_added");
-  }
-
-  const token = (formData.get("cf-turnstile-response") as string) || "";
-  const remoteip =
-    Astro.request.headers.get("cf-connecting-ip") ||
-    Astro.request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "";
-
-  const verifyResponse = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        secret: import.meta.env.TURNSTILE_SECRET_KEY,
-        response: token,
-        ...(remoteip ? { remoteip } : {}),
-      }),
-    },
-  );
-  const verifyOutcome = (await verifyResponse.json()) as { success: boolean };
-
-  if (!verifyOutcome.success) {
-    return Astro.redirect("/guestbook?error=captcha");
-  }
-
   const isValidUrl = (url: string): boolean => {
     try {
-      new URL(url);
-      return true;
+      const { protocol } = new URL(url);
+      return protocol === "http:" || protocol === "https:";
     } catch {
       return false;
     }
@@ -81,49 +48,30 @@ if (Astro.request.method === "POST") {
     return Astro.redirect("/guestbook?error=too_many_links");
   }
 
-  const insertData: any = {
-    author,
-    content,
-    country,
-    timestamp: new Date(),
-  };
-
-  if (link) {
-    insertData.link = link;
+  try {
+    await turso.execute({
+      sql: `INSERT INTO GuestBook (author, link, content, country, timestamp)
+            VALUES (?, ?, ?, ?, ?)`,
+      args: [author, link || null, content, country, new Date().toISOString()],
+    });
+  } catch {
+    return Astro.redirect("/guestbook?error=unavailable");
   }
 
-  await db.insert(GuestBook).values(insertData);
   return Astro.redirect("/guestbook?success=message_added");
 }
 
-const page = parseInt(Astro.url.searchParams.get("page") || "1");
-const offset = (page - 1) * PER_PAGE;
+const page = Math.max(
+  1,
+  Number.parseInt(Astro.url.searchParams.get("page") || "1", 10) || 1,
+);
+if (Astro.url.searchParams.has("page") && page === 1) {
+  const canonical = new URL(Astro.url);
+  canonical.searchParams.delete("page");
+  return Astro.redirect(canonical.pathname + canonical.search, 301);
+}
 
-const [rawEntries, stampRows] = await Promise.all([
-  db
-    .select({
-      author: GuestBook.author,
-      link: GuestBook.link,
-      content: GuestBook.content,
-      country: GuestBook.country,
-      timestamp: GuestBook.timestamp,
-      stampImageUrl: Stamps.imageUrl,
-      stampHue: Stamps.hue,
-    })
-    .from(GuestBook)
-    .leftJoin(Stamps, eq(GuestBook.country, Stamps.country))
-    .orderBy(desc(GuestBook.timestamp))
-    .limit(PER_PAGE + 1)
-    .offset(offset),
-  db
-    .select({ country: Stamps.country })
-    .from(Stamps)
-    .orderBy(asc(Stamps.country)),
-]);
-
-const hasNextPage = rawEntries.length > PER_PAGE;
-const guestBook = hasNextPage ? rawEntries.slice(0, PER_PAGE) : rawEntries;
-const countries = stampRows.map((s) => s.country);
+const countries = page === 1 ? await getStampCountries() : [];
 
 const success = Astro.url.searchParams.get("success");
 const error = Astro.url.searchParams.get("error");
@@ -133,97 +81,43 @@ const error = Astro.url.searchParams.get("error");
   title="Guestbook"
   description="A digital guestbook where visitors can leave messages, thoughts, or feedback. Each entry is a snapshot of their visit, complete with a travel stamp from their country."
 >
-  <main>
-    <section class="container">
-      <PageHeader
-        title="Guestbook"
-        description="Leave a message and get a travel stamp!"
-      />
+  <PageHeader
+    title="Guestbook"
+    description="Leave a message and get a travel stamp!"
+    showDescription
+  />
 
-      <div class="alert-container">
-        {
-          success && (
-            <AlertMessage
-              type="success"
-              message="Message added successfully!"
-            />
-          )
-        }
-        {
-          error === "invalid_input" && (
-            <AlertMessage
-              type="error"
-              message="Invalid input. Ensure author and message are filled."
-            />
-          )
-        }
-        {
-          error === "invalid_link" && (
-            <AlertMessage type="error" message="Invalid URL format." />
-          )
-        }
-        {
-          error === "too_many_links" && (
-            <AlertMessage type="error" message="Too many links in message." />
-          )
-        }
-        {
-          error === "captcha" && (
-            <AlertMessage
-              type="error"
-              message="Verification failed. Please try again."
-            />
-          )
-        }
-      </div>
-    </section>
+  <div class="alert-container">
+    {success && <Alert type="success" message="Your card is on the wall." />}
+    {
+      error === "invalid_input" && (
+        <Alert type="error" message="Add a name and a message." />
+      )
+    }
+    {
+      error === "invalid_link" && (
+        <Alert type="error" message="That link looks off." />
+      )
+    }
+    {
+      error === "unavailable" && (
+        <Alert type="error" message="Didn't post. Try again." />
+      )
+    }
+    {
+      error === "too_many_links" && (
+        <Alert type="error" message="One link per card." />
+      )
+    }
+  </div>
 
-    <section class="guestbook-entries">
-      {
-        guestBook.map((entry) => {
-          const imageAssetForEntry = entry.stampImageUrl
-            ? generateOptimizedCloudinaryUrl(entry.stampImageUrl)
-            : defaultStampAsset;
+  <section class="guestbook-entries">
+    {page === 1 && <Form countries={countries} />}
 
-          const displayCountry = entry.country || "Unknown";
-          const displayHue = entry.stampHue || 210;
-          const displayImageAlt = entry.stampImageUrl
-            ? `Stamp from ${entry.country} for ${entry.author}'s entry`
-            : `Default stamp for ${entry.author}'s entry`;
-
-          return (
-            <GuestbookEntry
-              name={entry.author}
-              link={entry.link}
-              message={entry.content}
-              date={entry.timestamp}
-              country={displayCountry}
-              imageUrl={imageAssetForEntry}
-              imageAlt={displayImageAlt}
-              hue={displayHue}
-            />
-          );
-        })
-      }
-    </section>
-
-    <Pagination
-      currentPage={page}
-      hasNextPage={hasNextPage}
-      hasPrevPage={page > 1}
-    />
-
-    <GuestbookForm countries={countries} />
-  </main>
-
-  <button
-    id="scrollToFormBtn"
-    class="floating-btn"
-    aria-label="Scroll to guestbook form"
-    title="Add your message"
-  >
-    <span>+</span>
-  </button>
+    <Wall server:defer page={page}>
+      <Skeleton slot="fallback" />
+    </Wall>
+  </section>
 </BaseLayout>
 
 <style>
@@ -233,100 +127,24 @@ const error = Astro.url.searchParams.get("error");
 
   .guestbook-entries {
     max-width: 120rem;
-    margin: 0 auto 48px;
+    width: calc(100vw - 2 * var(--space-lg));
+    margin-inline-start: 50%;
+    translate: -50% 0;
+    margin-block-end: 48px;
     text-align: center;
-  }
-
-  .floating-btn {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
-    background: var(--tomato-9);
-    color: var(--color-on-accent);
-    border: none;
-    font-size: 2rem;
-    font-weight: 300;
-    cursor: pointer;
-    box-shadow: 0 4px 12px oklch(0 0 0 / 0.15);
-    transition:
-      transform var(--duration-fast, 150ms)
-        var(--ease-out, cubic-bezier(0.25, 0.46, 0.45, 0.94)),
-      box-shadow var(--duration-fast, 150ms)
-        var(--ease-out, cubic-bezier(0.25, 0.46, 0.45, 0.94)),
-      opacity var(--duration-fast, 150ms)
-        var(--ease-out, cubic-bezier(0.25, 0.46, 0.45, 0.94));
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    will-change: transform;
-  }
-
-  .floating-btn:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 16px oklch(0 0 0 / 0.2);
-  }
-
-  .floating-btn:active {
-    transform: scale(0.96);
-  }
-
-  .floating-btn span {
-    display: block;
-    transform: translateY(-2px);
-  }
-
-  @media (max-width: 768px) {
-    .floating-btn {
-      bottom: 1.5rem;
-      right: 1.5rem;
-      width: 48px;
-      height: 48px;
-      font-size: 1.75rem;
-    }
   }
 </style>
 
 <script>
-  function initScrollButton() {
-    const scrollBtn = document.getElementById("scrollToFormBtn");
-    const form = document.querySelector("form");
+  function stripFlashParams() {
+    const url = new URL(location.href);
+    if (!url.searchParams.has("success") && !url.searchParams.has("error"))
+      return;
 
-    if (!scrollBtn || !form) return;
-    const newScrollBtn = scrollBtn.cloneNode(true) as HTMLElement;
-    scrollBtn.parentNode?.replaceChild(newScrollBtn, scrollBtn);
-
-    newScrollBtn.addEventListener("click", () => {
-      form.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (newScrollBtn) {
-            if (entry.isIntersecting) {
-              newScrollBtn.style.opacity = "0";
-              newScrollBtn.style.pointerEvents = "none";
-            } else {
-              newScrollBtn.style.opacity = "1";
-              newScrollBtn.style.pointerEvents = "auto";
-            }
-          }
-        });
-      },
-      {
-        threshold: 0.1,
-      },
-    );
-
-    observer.observe(form);
+    url.searchParams.delete("success");
+    url.searchParams.delete("error");
+    history.replaceState(history.state, "", url.pathname + url.search);
   }
 
-  initScrollButton();
-
-  document.addEventListener("astro:page-load", initScrollButton);
+  document.addEventListener("astro:page-load", stripFlashParams);
 </script>

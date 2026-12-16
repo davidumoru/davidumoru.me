@@ -1,0 +1,593 @@
+---
+import { Icon } from "./ui/Icon/Icon.tsx";
+import {
+  NAV_GROUPS,
+  EMAIL,
+  SOCIALS,
+  isCurrent,
+  normalizePath,
+  resolveSection,
+} from "../utils/nav";
+
+const pathname = normalizePath(Astro.url.pathname);
+const section = resolveSection(pathname);
+const showCrumbs = Boolean(section);
+const showSection = section && pathname !== section.href;
+
+let step = 0;
+const groups = NAV_GROUPS.map((group) => ({
+  label: group.label,
+  labelIndex: group.label ? step++ : undefined,
+  items: group.items.map((item) => ({ ...item, index: step++ })),
+}));
+const socialsIndex = step;
+---
+
+<header class="site-nav">
+  <button
+    id="siteNavTrigger"
+    class="site-nav-button is-trigger"
+    type="button"
+    aria-label="Open menu"
+    aria-controls="siteNavMenu"
+    aria-expanded="false"
+  >
+    <Icon name="equals" size={20} />
+  </button>
+
+  {
+    showCrumbs && (
+      <nav class="site-nav-crumbs" aria-label="Breadcrumb">
+        <a class="site-nav-crumb" href="/">
+          David Umoru
+        </a>
+        {showSection && (
+          <>
+            <span class="site-nav-crumb-sep" aria-hidden="true">
+              /
+            </span>
+            <a class="site-nav-crumb is-section" href={section.href}>
+              {section.label}
+            </a>
+          </>
+        )}
+      </nav>
+    )
+  }
+</header>
+
+<dialog
+  id="siteNavMenu"
+  class="site-nav-menu"
+  aria-label="Site navigation"
+  autofocus
+>
+  <div class="site-nav-menu-inner">
+    <div class="site-nav-menu-bar">
+      <button
+        id="siteNavClose"
+        class="site-nav-button"
+        type="button"
+        aria-label="Close menu"
+      >
+        <span class="site-nav-swap">
+          <span class="when-closed"><Icon name="equals" size={20} /></span>
+          <span class="when-open"><Icon name="x" size={20} /></span>
+        </span>
+      </button>
+    </div>
+
+    <nav class="site-nav-groups" aria-label="Pages">
+      {
+        groups.map((group) => (
+          <div class="site-nav-group">
+            {group.label && (
+              <p class="site-nav-group-label" style={`--i:${group.labelIndex}`}>
+                {group.label}
+              </p>
+            )}
+            <ul class="site-nav-list">
+              {group.items.map((item) => (
+                <li style={`--i:${item.index}`}>
+                  <a
+                    href={item.href}
+                    class:list={[
+                      "site-nav-link",
+                      { "is-current": isCurrent(pathname, item.href) },
+                    ]}
+                    aria-current={
+                      isCurrent(pathname, item.href) ? "page" : undefined
+                    }
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+
+    <div class="site-nav-socials" style={`--i:${socialsIndex}`}>
+      {
+        SOCIALS.map(({ href, label, icon, external }) => (
+          <a
+            href={href}
+            aria-label={label}
+            {...(external
+              ? { target: "_blank", rel: "me noopener noreferrer" }
+              : {})}
+          >
+            <Icon name={icon} size={16} />
+          </a>
+        ))
+      }
+    </div>
+
+    <button
+      class="site-nav-email"
+      type="button"
+      aria-label={`Copy email address, ${EMAIL}`}
+      data-copy-email={EMAIL}
+      data-silent
+    >
+      <span>{EMAIL}</span>
+      <span class="site-nav-email-icon">
+        <span class="site-nav-email-slot is-idle">
+          <Icon name="copy" size={16} />
+        </span>
+        <span class="site-nav-email-slot is-done">
+          <Icon name="check" variant="regular" size={16} />
+        </span>
+      </span>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import { play } from "../utils/sound";
+
+  function bindEmailCopy() {
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-copy-email]")
+      .forEach((btn) => {
+        let timer = 0;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copyEmail ?? "");
+            play("copy");
+            btn.classList.add("copied");
+            window.clearTimeout(timer);
+            timer = window.setTimeout(
+              () => btn.classList.remove("copied"),
+              1500,
+            );
+          } catch {}
+        });
+      });
+  }
+
+  function bindSiteNav() {
+    const trigger = document.getElementById("siteNavTrigger");
+    const close = document.getElementById("siteNavClose");
+    const menu = document.getElementById("siteNavMenu") as HTMLDialogElement;
+    if (!trigger || !close || !menu) return;
+
+    trigger.addEventListener("click", () => {
+      menu.showModal();
+      trigger.setAttribute("aria-expanded", "true");
+    });
+
+    close.addEventListener("click", () => menu.close());
+
+    menu.addEventListener("close", () => {
+      trigger.setAttribute("aria-expanded", "false");
+    });
+
+    menu.addEventListener("click", (event) => {
+      if (event.target === menu) menu.close();
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    bindSiteNav();
+    bindEmailCopy();
+  });
+</script>
+
+<style is:global>
+  html:has(#siteNavMenu[open]) {
+    overflow: hidden;
+  }
+
+  .site-nav {
+    --veil: 7rem;
+
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    block-size: 4rem;
+    padding-inline: var(--space-lg);
+    background: linear-gradient(
+      to bottom,
+      var(--background) 0%,
+      color-mix(in oklch, var(--background) 96%, transparent) 24%,
+      color-mix(in oklch, var(--background) 84%, transparent) 42%,
+      color-mix(in oklch, var(--background) 62%, transparent) 58%,
+      color-mix(in oklch, var(--background) 34%, transparent) 74%,
+      color-mix(in oklch, var(--background) 12%, transparent) 88%,
+      transparent 100%
+    );
+  }
+
+  .site-nav::before,
+  .site-nav::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: var(--veil);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .site-nav::before {
+    backdrop-filter: blur(2px);
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 0.96) 22%,
+      rgb(0 0 0 / 0.84) 38%,
+      rgb(0 0 0 / 0.62) 54%,
+      rgb(0 0 0 / 0.36) 70%,
+      rgb(0 0 0 / 0.14) 84%,
+      rgb(0 0 0 / 0.03) 94%,
+      transparent 100%
+    );
+  }
+
+  .site-nav::after {
+    backdrop-filter: blur(7px);
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 0.92) 16%,
+      rgb(0 0 0 / 0.68) 30%,
+      rgb(0 0 0 / 0.38) 44%,
+      rgb(0 0 0 / 0.14) 56%,
+      rgb(0 0 0 / 0.02) 66%,
+      transparent 72%
+    );
+  }
+
+  .site-nav-button {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    margin-inline-start: -0.625rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-subtle);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) ease,
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav-button:active {
+    scale: 0.96;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav-button:hover {
+      color: var(--text);
+    }
+
+    .site-nav-button:hover .icon {
+      scale: 1.06;
+    }
+  }
+
+  .site-nav-button .icon {
+    transition: scale var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .site-nav-swap {
+    display: inline-grid;
+    place-items: center;
+  }
+  .site-nav-swap > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    transition:
+      opacity var(--duration-normal) var(--ease-out),
+      scale var(--duration-normal) var(--ease-out);
+  }
+  .when-open {
+    opacity: 0;
+    scale: 0.85;
+  }
+  .site-nav-menu[open] .when-closed {
+    opacity: 0;
+    scale: 0.85;
+  }
+  .site-nav-menu[open] .when-open {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .site-nav-crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-inline-size: 0;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    animation: site-nav-crumbs-in var(--duration-fast) var(--ease-out-expo) both;
+  }
+
+  @keyframes site-nav-crumbs-in {
+    from {
+      opacity: 0;
+      translate: -0.25rem 0;
+    }
+  }
+
+  .site-nav-crumb {
+    color: var(--text-subtle);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .site-nav-crumb.is-section {
+    color: var(--text);
+  }
+
+  .site-nav-crumb-sep {
+    color: var(--text-disabled);
+  }
+
+  .site-nav-menu {
+    --stagger: 11ms;
+    --enter-delay: 20ms;
+
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100%;
+    max-block-size: 100%;
+    padding: 0;
+    border: none;
+    background: var(--background);
+    color: var(--text);
+    outline: none;
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      display var(--duration-fast) var(--ease-out) allow-discrete,
+      overlay var(--duration-fast) var(--ease-out) allow-discrete;
+  }
+
+  .site-nav-menu[open] {
+    opacity: 1;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  @starting-style {
+    .site-nav-menu[open] {
+      opacity: 0;
+    }
+  }
+
+  .site-nav-menu::backdrop {
+    background: var(--background);
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      display var(--duration-fast) var(--ease-out) allow-discrete,
+      overlay var(--duration-fast) var(--ease-out) allow-discrete;
+  }
+
+  .site-nav-menu[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .site-nav-menu[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .site-nav-menu-inner {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    overflow-y: auto;
+    padding-inline: var(--space-lg);
+    padding-block-end: var(--space-2xl);
+  }
+
+  .site-nav-menu-bar {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    block-size: 4rem;
+    margin-block-end: var(--space-xl);
+  }
+
+  .site-nav-group + .site-nav-group {
+    margin-block-start: var(--space-xl);
+  }
+
+  .site-nav-group-label {
+    margin-block-end: var(--space-sm);
+    font-size: var(--fs-sm);
+    color: var(--text-subtle);
+  }
+
+  .site-nav-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav-menu[open] .site-nav-list li,
+  .site-nav-menu[open] .site-nav-socials {
+    animation: site-nav-rise var(--duration-fast) var(--ease-out-expo) both;
+    animation-delay: calc(var(--enter-delay) + var(--i) * var(--stagger));
+  }
+
+  .site-nav-menu[open] .site-nav-group-label {
+    animation: site-nav-fade var(--duration-fast) var(--ease-out-expo) both;
+    animation-delay: calc(var(--enter-delay) + var(--i) * var(--stagger));
+  }
+
+  @keyframes site-nav-rise {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  @keyframes site-nav-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .site-nav-link {
+    display: inline-block;
+    padding-block: var(--space-xs);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-snug);
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .site-nav-email {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    align-self: start;
+    margin-block-start: var(--space-md);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-subtle);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition: color var(--duration-fast) ease;
+  }
+  .site-nav-email:focus-visible {
+    border-radius: var(--radius-sm);
+  }
+  .site-nav-email-icon {
+    display: inline-grid;
+    place-items: center;
+  }
+  .site-nav-email-slot {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+  }
+  .site-nav-email .is-done {
+    opacity: 0;
+    scale: 0.25;
+  }
+  .site-nav-email.copied .is-idle {
+    opacity: 0;
+    scale: 0.25;
+  }
+  .site-nav-email.copied .is-done {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .site-nav-socials {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-shrink: 0;
+    margin-block-start: auto;
+    padding-block-start: var(--space-2xl);
+  }
+
+  .site-nav-socials a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-border);
+    color: var(--text-subtle);
+    text-decoration: none;
+    transition:
+      color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav-socials a:active {
+    scale: 0.96;
+  }
+
+  @media (max-width: 30rem) {
+    .site-nav-link {
+      font-size: var(--fs-xl);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-nav-button:active,
+    .site-nav-button:hover .icon {
+      scale: 1;
+    }
+    .site-nav-swap > span,
+    .site-nav-menu[open] .site-nav-swap > span {
+      scale: 1;
+    }
+    .site-nav-menu[open] .site-nav-list li,
+    .site-nav-menu[open] .site-nav-socials,
+    .site-nav-menu[open] .site-nav-group-label {
+      animation-name: site-nav-fade;
+      animation-delay: 0ms;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav-crumb:hover {
+      color: var(--text);
+    }
+    .site-nav-link:hover,
+    .site-nav-link.is-current {
+      color: var(--text);
+    }
+    .site-nav-socials a:hover {
+      color: var(--text);
+      box-shadow: var(--shadow-border-hover);
+    }
+    .site-nav-email:hover {
+      color: var(--text);
+    }
+  }
+</style>

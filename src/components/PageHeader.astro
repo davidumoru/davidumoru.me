@@ -1,68 +1,65 @@
 ---
-import { displayDate } from "../lib/longDate";
-import Picture from "./Picture.astro";
+import { formatDate, toISODate } from "../utils/date";
 
 interface Props {
   title: string;
   description?: string;
-  img?: ImageMetadata[];
-  imgAlt?: string;
-  datePublished?: Date;
+  showDescription?: boolean;
+  date?: Date;
+  dateLabel?: string;
 }
 
-const { title, description, img, imgAlt, datePublished } = Astro.props;
+const {
+  title,
+  description,
+  showDescription = false,
+  date,
+  dateLabel,
+} = Astro.props;
+
+const dateDisplay = date ? formatDate(date) : undefined;
+const dateISO = date ? toISODate(date) : undefined;
 ---
 
 <header class="page-header">
-  <h1>
-    {title}
-  </h1>
-  {description && <p class="sub">{description}</p>}
+  <slot name="eyebrow" />
+  <h1>{title}</h1>
+  {showDescription && description && <p class="lead">{description}</p>}
   {
-    datePublished && (
-      <p class="date">
-        <time datetime={datePublished.toISOString()}>
-          {datePublished ? displayDate(datePublished) : "Unknown Date"}
-        </time>
+    (dateDisplay || Astro.slots.has("meta-end")) && (
+      <p class="meta">
+        <span class="meta-date">
+          {dateDisplay && (
+            <Fragment>
+              {dateLabel ? `${dateLabel} ` : ""}
+              <time datetime={dateISO}>{dateDisplay}</time>
+            </Fragment>
+          )}
+        </span>
+        <slot name="meta-end" />
       </p>
     )
   }
-  {
-    img && imgAlt && (
-      <div class="page-image">
-        <Picture img={img} imgAlt={imgAlt} />
-      </div>
-    )
-  }
+  <slot />
 </header>
 
 <style>
   .page-header {
-    padding-block-end: var(--space-l);
+    margin-block-end: var(--space-xl);
   }
-
-  .sub {
-    margin-block: var(--space-2xs);
-    color: var(--gray-12);
-    font-size: var(--fs-3);
-    font-weight: 400;
+  .lead {
+    margin-block-start: var(--space-md);
+    font-size: 1.4rem;
+    color: var(--text);
     max-width: 34rem;
+    line-height: var(--lh-tight);
   }
-  @media (width < 650px) {
-    .sub {
-      font-size: var(--fs-2);
-    }
-  }
-
-  .date {
-    margin-block-start: var(--space-2xs);
-    font-size: var(--fs-1);
-    color: var(--gray-12);
-  }
-
-  .page-image {
-    overflow: hidden;
-    border-radius: 0.3rem;
-    margin-block-start: var(--space-l);
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-block-start: var(--space-sm);
+    color: var(--text-subtle);
   }
 </style>

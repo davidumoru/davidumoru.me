@@ -1,0 +1,157 @@
+.root {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  padding: var(--space-lg);
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  inline-size: min(23rem, 100%);
+  padding-block: 1.75rem 1.25rem;
+  border-radius: 1.75rem;
+  background: var(--surface-hover);
+  transition: outline-color var(--duration-fast) var(--ease-out);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+
+.card:has(.ruler:focus-visible) {
+  outline-color: var(--focus);
+}
+
+.time {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--text);
+}
+
+.clock {
+  display: inline-flex;
+  font-size: 3.25rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.period {
+  display: inline-flex;
+  color: var(--text-subtle);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.slot {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  overflow: hidden;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+
+.char {
+  display: inline-block;
+}
+
+.ruler {
+  position: relative;
+  inline-size: 100%;
+  block-size: 3.75rem;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.ruler[data-dragging] {
+  cursor: grabbing;
+}
+
+.strip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  block-size: 100%;
+}
+
+.tick {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inline-size: 1.5px;
+  block-size: 0.625rem;
+  margin-inline-start: -0.75px;
+  border-radius: 1px;
+  background: var(--text-subtle);
+  opacity: 0;
+}
+
+.tick[data-size="half"] {
+  inset-block-start: 0.5rem;
+  block-size: 1rem;
+}
+
+.tick[data-size="hour"] {
+  inset-block-start: 0.25rem;
+  block-size: 1.5rem;
+  background: var(--text);
+}
+
+.label {
+  position: absolute;
+  inset-block-start: 2.125rem;
+  inset-inline-start: 0;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.needle {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  inline-size: 2.5px;
+  block-size: 2rem;
+  margin-inline-start: -1.25px;
+  border-radius: 999px;
+  transform-origin: top;
+}
+
+.detent {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #e5484d;
+  transform-origin: top;
+}
+
+.detent[data-tick] {
+  animation: detent 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes detent {
+  40% {
+    transform: scaleY(1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .detent[data-tick] {
+    animation: none;
+  }
+}

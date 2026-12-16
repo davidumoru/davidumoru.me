@@ -1,0 +1,443 @@
+---
+import { Icon } from "./ui/Icon/Icon.tsx";
+import Button from "./ui/Button.astro";
+
+const action =
+  "https://buttondown.com/api/emails/embed-subscribe/notesfromdavid";
+---
+
+<section class="subscribe">
+  <h2 class="title">Subscribe</h2>
+  <p class="lead">
+    Newsletter-only content, once in a while: project updates, finds from around
+    the internet, and some personal notes.
+  </p>
+
+  <form class="form" action={action} method="post" data-subscribe>
+    <div class="stack">
+      <div class="row">
+        <div class="field">
+          <input
+            class="input"
+            type="email"
+            name="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+            aria-label="Email address"
+          />
+          <canvas class="vanish" aria-hidden="true"></canvas>
+        </div>
+        <Button type="submit">Subscribe</Button>
+      </div>
+      <div class="success" role="status" aria-live="polite">
+        <span class="check"><Icon name="checkCircle" size={18} /></span>
+        <span data-success-text
+          >You're on the list. Check your inbox to confirm.</span
+        >
+        <button type="button" class="relink" data-reset
+          >Use a different email</button
+        >
+      </div>
+      <p class="error" role="alert" hidden data-error></p>
+    </div>
+  </form>
+</section>
+
+<script>
+  import { play } from "../utils/sound";
+
+  type Particle = {
+    x: number;
+    y: number;
+    x0: number;
+    y0: number;
+    life: number;
+    vx: number;
+    vy: number;
+    color: string;
+    threshold: number;
+    active: boolean;
+  };
+
+  const DURATION = 2400;
+  const BAND_RATIO = 0.45;
+  const JITTER = 1.6;
+  const MAX_PARTICLES = 12000;
+
+  function vanish(
+    input: HTMLInputElement,
+    canvas: HTMLCanvasElement,
+    onDone: () => void,
+  ) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ctx = canvas.getContext("2d");
+    const text = input.value;
+    if (reduce || !ctx || !text) {
+      onDone();
+      return;
+    }
+
+    const dpr = Math.min(Math.round(window.devicePixelRatio || 1), 2);
+    const w = input.offsetWidth;
+    const h = input.offsetHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+
+    const s = getComputedStyle(input);
+    const textLeft = parseFloat(s.paddingLeft) || 0;
+    const textColor = s.color;
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    ctx.fillStyle = textColor;
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, textLeft, h / 2);
+    const textRight = textLeft + ctx.measureText(text).width;
+
+    const dw = canvas.width;
+    const dh = canvas.height;
+    const data = ctx.getImageData(0, 0, dw, dh).data;
+
+    const sample = (step: number) => {
+      const out: Particle[] = [];
+      for (let y = 0; y < dh; y += step) {
+        for (let x = 0; x < dw; x += step) {
+          const i = (y * dw + x) * 4;
+          if (data[i + 3] <= 128) continue;
+          const cx = x / dpr;
+          const cy = y / dpr;
+          out.push({
+            x: cx,
+            y: cy,
+            x0: cx,
+            y0: cy,
+            life: 1,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: (Math.random() - 0.5) * 0.7,
+            threshold: Math.random(),
+            active: false,
+            color: `rgba(${data[i]},${data[i + 1]},${data[i + 2]},${data[i + 3] / 255})`,
+          });
+        }
+      }
+      return out;
+    };
+
+    let step = 1;
+    let particles = sample(step);
+    while (particles.length > MAX_PARTICLES && step < 4) {
+      step++;
+      particles = sample(step);
+    }
+    const size = step / dpr;
+
+    canvas.style.opacity = "1";
+    input.style.setProperty("color", "transparent");
+    input.style.setProperty("-webkit-text-fill-color", "transparent");
+    input.style.setProperty("caret-color", "transparent");
+
+    const band = Math.max(40, (textRight - textLeft) * BAND_RATIO);
+    const travel = textRight - textLeft + band;
+    const begin = performance.now();
+    let last = begin;
+
+    function frame(now: number) {
+      const dt = Math.min((now - last) / 16.667, 3);
+      last = now;
+      const t = Math.min((now - begin) / DURATION, 1);
+      const pos = textRight - t * travel;
+
+      ctx!.clearRect(0, 0, w, h);
+      ctx!.globalAlpha = 1;
+
+      if (pos > 0) {
+        ctx!.save();
+        ctx!.beginPath();
+        ctx!.rect(0, 0, pos, h);
+        ctx!.clip();
+        ctx!.fillStyle = textColor;
+        ctx!.fillText(text, textLeft, h / 2);
+        ctx!.restore();
+      }
+
+      let alive = 0;
+      let fill = "";
+      for (const p of particles) {
+        if (p.life <= 0) continue;
+
+        if (!p.active) {
+          const edge = (p.x0 - pos) / band;
+          if (edge <= 0) continue;
+          alive++;
+          if (edge < p.threshold) {
+            const j = JITTER * (edge / p.threshold);
+            ctx!.globalAlpha = 1;
+            if (fill !== p.color) ctx!.fillStyle = fill = p.color;
+            ctx!.fillRect(
+              p.x0 + (Math.random() - 0.5) * j,
+              p.y0 + (Math.random() - 0.5) * j,
+              size,
+              size,
+            );
+            continue;
+          }
+          p.active = true;
+        }
+
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= 0.016 * dt;
+        if (p.life <= 0) continue;
+        alive++;
+        ctx!.globalAlpha = Math.min(p.life, 1);
+        if (fill !== p.color) ctx!.fillStyle = fill = p.color;
+        ctx!.fillRect(p.x, p.y, size, size);
+      }
+      ctx!.globalAlpha = 1;
+
+      if (t < 1 || alive > 0) {
+        requestAnimationFrame(frame);
+      } else {
+        input.style.removeProperty("color");
+        input.style.removeProperty("-webkit-text-fill-color");
+        input.style.removeProperty("caret-color");
+        onDone();
+        canvas.style.opacity = "0";
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function setup() {
+    document
+      .querySelectorAll<HTMLFormElement>("[data-subscribe]")
+      .forEach((form) => {
+        const button = form.querySelector<HTMLButtonElement>("button");
+        const input = form.querySelector<HTMLInputElement>("input[type=email]");
+        const canvas = form.querySelector<HTMLCanvasElement>(".vanish");
+        const reset = form.querySelector<HTMLButtonElement>("[data-reset]");
+        const message = form.querySelector<HTMLElement>("[data-success-text]");
+        const error = form.querySelector<HTMLElement>("[data-error]");
+        const label = button?.textContent ?? "Subscribe";
+
+        const fail = (text: string) => {
+          if (button) {
+            button.disabled = false;
+            button.textContent = label;
+          }
+          if (error) {
+            error.textContent = text;
+            error.hidden = false;
+          }
+        };
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const email = input?.value.trim();
+          if (!input || !email) return;
+
+          if (error) error.hidden = true;
+          if (button) {
+            button.disabled = true;
+            button.textContent = "Subscribing…";
+          }
+
+          let status: string | null = null;
+          try {
+            const res = await fetch("/api/subscribe", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email }),
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && typeof data?.status === "string")
+              status = data.status;
+          } catch {}
+
+          if (!status) {
+            fail("That didn't go through. Try again.");
+            return;
+          }
+
+          if (message && status === "existing") {
+            message.textContent = "You're already on the list.";
+          }
+
+          const done = () => {
+            input.value = "";
+            form.dataset.state = "success";
+            play("send");
+          };
+          if (canvas) {
+            vanish(input, canvas, done);
+          } else {
+            done();
+          }
+        });
+
+        reset?.addEventListener("click", () => {
+          form.dataset.state = "";
+          if (error) error.hidden = true;
+          if (message) {
+            message.textContent =
+              "You're on the list. Check your inbox to confirm.";
+          }
+          if (button) {
+            button.disabled = false;
+            button.textContent = label;
+          }
+          input?.focus();
+        });
+      });
+  }
+
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style>
+  .title {
+    margin: 0;
+  }
+  .lead {
+    margin: var(--space-sm) 0 var(--space-lg);
+    color: var(--text-muted);
+  }
+  .stack {
+    display: grid;
+  }
+  .row {
+    grid-area: 1 / 1;
+    display: flex;
+    gap: var(--space-sm);
+    transition:
+      opacity var(--duration-normal) var(--ease-out),
+      transform var(--duration-normal) var(--ease-out);
+  }
+  .success {
+    grid-area: 1 / 1;
+    align-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition:
+      opacity var(--duration-normal) var(--ease-out),
+      transform var(--duration-normal) var(--ease-out),
+      visibility var(--duration-normal);
+  }
+  .relink {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-subtle);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .check {
+    display: inline-grid;
+    place-items: center;
+    color: var(--text);
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(4px);
+    transition:
+      opacity var(--duration-normal) cubic-bezier(0.2, 0, 0, 1) 80ms,
+      transform var(--duration-normal) cubic-bezier(0.2, 0, 0, 1) 80ms,
+      filter var(--duration-normal) cubic-bezier(0.2, 0, 0, 1) 80ms;
+  }
+
+  .form[data-state="success"] .row {
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+  }
+  .form[data-state="success"] .success {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .form[data-state="success"] .check {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  .field {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .input {
+    inline-size: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .input::placeholder {
+    color: var(--text-subtle);
+  }
+  .input:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--focus) 16%, transparent);
+  }
+  .input:-webkit-autofill,
+  .input:-webkit-autofill:hover,
+  .input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 100px var(--surface) inset;
+    box-shadow: 0 0 0 100px var(--surface) inset;
+    caret-color: var(--text);
+    transition: background-color 9999s ease-out 0s;
+  }
+  .input:-webkit-autofill:focus-visible {
+    -webkit-box-shadow:
+      0 0 0 100px var(--surface) inset,
+      0 0 0 3px color-mix(in oklch, var(--focus) 16%, transparent);
+    box-shadow:
+      0 0 0 100px var(--surface) inset,
+      0 0 0 3px color-mix(in oklch, var(--focus) 16%, transparent);
+  }
+  .vanish {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .error {
+    grid-area: 2 / 1;
+    margin: var(--space-xs) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--red-11);
+  }
+
+  @media (max-width: 30rem) {
+    .row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .relink:hover {
+      color: var(--text);
+    }
+  }
+</style>

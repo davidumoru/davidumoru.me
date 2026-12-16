@@ -1,0 +1,90 @@
+---
+interface Props {
+  variant?: "primary" | "secondary" | "ghost";
+  type?: "button" | "submit" | "reset";
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  variant = "primary",
+  type = "button",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<button
+  class:list={["btn", `variant-${variant}`, className]}
+  type={type}
+  {...rest}
+>
+  <slot />
+</button>
+
+<style>
+  .btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border: none;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .variant-primary {
+    background: var(--text);
+    color: var(--background);
+  }
+
+  .variant-secondary {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-border);
+  }
+
+  .variant-ghost {
+    background: transparent;
+    color: var(--text-muted);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn:active {
+      transform: none;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .variant-primary:hover {
+      opacity: 0.9;
+    }
+    .variant-secondary:hover {
+      background: var(--surface-hover);
+    }
+    .variant-ghost:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+  }
+</style>
