@@ -46,7 +46,9 @@ function parse(xml: string): Watch[] | null {
     watches.push({
       title: decode(title),
       url: href,
-      poster: item.match(/<img src="([^"]+)"/)?.[1],
+      poster: item
+        .match(/<img src="([^"]+)"/)?.[1]
+        ?.replace("-0-600-0-900-", "-0-300-0-450-"),
       rating: Number.isFinite(rating) ? rating : undefined,
       watched: field(item, "watchedDate"),
       rewatch: field(item, "rewatch") === "Yes",
