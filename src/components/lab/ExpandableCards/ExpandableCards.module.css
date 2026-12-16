@@ -123,9 +123,7 @@
   position: relative;
   z-index: 1;
   inline-size: min(22rem, 100%);
-  box-shadow:
-    var(--shadow-border),
-    var(--shadow-lg);
+  box-shadow: var(--shadow-border), var(--shadow-lg);
   cursor: default;
 }
 

@@ -143,7 +143,6 @@
   }
 }
 
-
 @media (max-width: 30rem) {
   .row {
     gap: var(--space-sm);

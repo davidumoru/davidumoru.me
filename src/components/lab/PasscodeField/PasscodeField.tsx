@@ -168,9 +168,7 @@ export default function PasscodeField() {
           } as React.CSSProperties
         }
         animate={
-          status === "bad" && !reduce
-            ? { x: [0, -6, 5, -3, 0] }
-            : { x: 0 }
+          status === "bad" && !reduce ? { x: [0, -6, 5, -3, 0] } : { x: 0 }
         }
         transition={SHAKE}
         onClick={() => input.current?.focus()}
@@ -268,9 +266,7 @@ export default function PasscodeField() {
         />
       </motion.div>
 
-      <p className={styles.hint}>
-        The code is {CODE}
-      </p>
+      <p className={styles.hint}>The code is {CODE}</p>
 
       <p className="sr-only" role="status">
         {status === "checking"

@@ -174,7 +174,9 @@ export default function ThreadMap() {
         initial={false}
         animate={{ width }}
         transition={
-          reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 42 }
+          reduce
+            ? { duration: 0 }
+            : { type: "spring", stiffness: 520, damping: 42 }
         }
         onClick={() => setOpen((current) => !current)}
       >
