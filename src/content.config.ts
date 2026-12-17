@@ -71,6 +71,7 @@ const work = defineCollection({
         ...workBase,
         role: z.string().optional(),
         caseStudy: z.boolean().default(false),
+        wip: z.boolean().default(false),
         ...coverFields(ctx),
       }),
       z.object({

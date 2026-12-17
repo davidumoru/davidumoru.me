@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, year, description, url, caseStudy, cover, coverAlt } =
+const { title, year, description, url, caseStudy, wip, cover, coverAlt } =
   entry.data;
 
 const isExternal = url?.startsWith("http") ?? false;
@@ -38,7 +38,19 @@ const coverTransition = caseStudyHref ? `work-cover-${entry.id}` : undefined;
 
   <div class="meta">
     <div class="head">
-      <h2 class="title">{title}</h2>
+      <h2 class="title">
+        {title}
+        {
+          wip && (
+            <>
+              <span class="wip" aria-hidden="true">
+                wip!
+              </span>
+              <span class="sr-only">(work in progress)</span>
+            </>
+          )
+        }
+      </h2>
       <span class="year">{year}</span>
     </div>
     <p class="desc">{description}</p>
@@ -134,6 +146,18 @@ const coverTransition = caseStudyHref ? `work-cover-${entry.id}` : undefined;
     font-size: var(--fs-lg);
     font-weight: var(--fw-medium);
     line-height: var(--lh-snug);
+  }
+
+  .wip {
+    display: inline-block;
+    margin-inline-start: var(--space-sm);
+    font-family: var(--font-mynerve), cursive;
+    font-size: 1.6rem;
+    font-weight: normal;
+    line-height: 1;
+    color: var(--tomato-10);
+    rotate: -8deg;
+    translate: 0 -4px;
   }
 
   .year {
