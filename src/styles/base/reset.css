@@ -26,6 +26,10 @@
   }
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
   line-height: 1.5;
   text-wrap: pretty;
