@@ -55,8 +55,8 @@ if (Astro.request.method === "POST") {
   if (link && (link.length > 200 || !isValidUrl(link))) {
     return Astro.redirect("/guestbook?error=invalid_link");
   }
-  if ((content.match(/https?:\/\//g) || []).length > 1) {
-    return Astro.redirect("/guestbook?error=too_many_links");
+  if (/https?:\/\/|www\.|\[url/i.test(content)) {
+    return Astro.redirect("/guestbook?error=link_in_message");
   }
 
   try {
@@ -116,8 +116,8 @@ const error = Astro.url.searchParams.get("error");
       )
     }
     {
-      error === "too_many_links" && (
-        <Alert type="error" message="One link per card." />
+      error === "link_in_message" && (
+        <Alert type="error" message="Links go in the URL field." />
       )
     }
   </div>
