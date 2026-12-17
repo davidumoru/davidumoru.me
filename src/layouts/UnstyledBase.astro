@@ -29,8 +29,13 @@ const {
 const interCore = fontData["--font-inter"]?.find((f) => f.style === "normal")
   ?.src[0];
 
-const pageTitle = title ? `${title} - ${SITE_NAME}` : SITE_NAME;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const pageTitle = title
+  ? `${title} - ${SITE_NAME}`
+  : `${SITE_NAME}, Design Engineer`;
+const canonical = new URL(
+  Astro.url.pathname.replace(/(.)\/+$/, "$1"),
+  Astro.site,
+);
 
 const path = canonical.pathname.replace(/\/+$/, "") || "/index";
 

@@ -115,6 +115,7 @@ export default defineConfig({
     },
   },
 
+  trailingSlash: "never",
   integrations: [sitemap(), mdx(), react()],
   adapter: vercel(),
 });
