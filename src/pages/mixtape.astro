@@ -33,6 +33,13 @@ interface Track {
   url?: string;
 }
 
+const spotifyUrl = (url: unknown) =>
+  typeof url === "string" &&
+  url.length <= 200 &&
+  url.startsWith("https://open.spotify.com/")
+    ? url
+    : undefined;
+
 if (Astro.request.method === "POST") {
   const formData = await Astro.request.formData();
 
@@ -62,8 +69,7 @@ if (Astro.request.method === "POST") {
         .map((track) => ({
           title: String(track.title).slice(0, 120),
           artist: String(track.artist).slice(0, 120),
-          url:
-            typeof track.url === "string" ? track.url.slice(0, 200) : undefined,
+          url: spotifyUrl(track.url),
         }));
     }
   } catch {}
@@ -116,7 +122,10 @@ try {
       from: String(row.from_name),
       shell: row.shell ? String(row.shell) : "graphite",
       date: new Date(String(row.created_at)),
-      tracks: JSON.parse(String(row.tracks)) as Track[],
+      tracks: (JSON.parse(String(row.tracks)) as Track[]).map((track) => ({
+        ...track,
+        url: spotifyUrl(track.url),
+      })),
     };
   }
 } catch (error) {
