@@ -24,7 +24,21 @@ const { posts, empty = "Nothing here yet." } = Astro.props;
             >
               <span class="head">
                 <span class="title">{post.data.title}</span>
-                {draft && <span class="pill">Draft</span>}
+                {draft && (
+                  <>
+                    <span class="draft" aria-hidden="true">
+                      draft
+                      <svg
+                        class="draft-circle"
+                        viewBox="0 0 100 50"
+                        preserveAspectRatio="none"
+                      >
+                        <path d="M62 6C38 2 8 9 5 25c-3 16 30 22 56 20 24-2 38-10 34-23C91 9 70 4 44 7" />
+                      </svg>
+                    </span>
+                    <span class="sr-only">(draft)</span>
+                  </>
+                )}
               </span>
               <span class="meta">
                 {draft ? (
@@ -79,15 +93,29 @@ const { posts, empty = "Nothing here yet." } = Astro.props;
     text-wrap: balance;
   }
 
-  .pill {
+  .draft {
     flex-shrink: 0;
-    padding: 0.15em 0.5em;
-    border-radius: 999px;
-    box-shadow: var(--shadow-border);
-    font-size: var(--fs-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-subtle);
+    margin-inline-start: var(--space-sm);
+    font-family: var(--font-mynerve), cursive;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--tomato-10);
+    rotate: -8deg;
+    translate: 0 1px;
+    position: relative;
+  }
+  .draft-circle {
+    position: absolute;
+    inset-block-start: -0.3em;
+    inset-inline-start: -0.4em;
+    inline-size: calc(100% + 0.8em);
+    max-inline-size: none;
+    block-size: calc(100% + 0.6em);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
   }
 
   .meta {
