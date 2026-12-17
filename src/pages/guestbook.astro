@@ -38,10 +38,21 @@ if (Astro.request.method === "POST") {
     }
   };
 
-  if (!author || !content || !country || content.length > 150) {
+  if (
+    !author ||
+    !content ||
+    !country ||
+    author.length > 50 ||
+    content.length > 150
+  ) {
     return Astro.redirect("/guestbook?error=invalid_input");
   }
-  if (link && !isValidUrl(link)) {
+  const countries = await getStampCountries().catch(() => null);
+  if (!countries) return Astro.redirect("/guestbook?error=unavailable");
+  if (!countries.some((c) => c.country === country)) {
+    return Astro.redirect("/guestbook?error=invalid_input");
+  }
+  if (link && (link.length > 200 || !isValidUrl(link))) {
     return Astro.redirect("/guestbook?error=invalid_link");
   }
   if ((content.match(/https?:\/\//g) || []).length > 1) {
