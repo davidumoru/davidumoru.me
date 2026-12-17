@@ -4,9 +4,16 @@ import PageHeader from "../components/PageHeader.astro";
 import TravelMap from "../components/TravelMap.astro";
 
 const description = "A map of all countries I've visited or lived in so far.";
+const updated = new Date("2026-07-13");
 ---
 
 <BaseLayout title="Travel" description={description}>
-  <PageHeader title="Travel" description={description} showDescription />
+  <PageHeader
+    title="Travel"
+    description={description}
+    date={updated}
+    dateLabel="Last updated"
+    showDescription
+  />
   <TravelMap />
 </BaseLayout>
