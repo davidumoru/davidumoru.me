@@ -10,7 +10,6 @@ export async function GET(context: APIContext) {
     description:
       "Writing from David Umoru on software, design, and whatever catches my attention.",
     site: context.site!,
-    stylesheet: "/rss-styles.xsl",
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,
