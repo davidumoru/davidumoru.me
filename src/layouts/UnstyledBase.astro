@@ -3,6 +3,7 @@ import "../styles/index.css";
 import { Font, fontData } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import { ogSlugs } from "../utils/og";
+import { resolveSection } from "../utils/nav";
 import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
 
@@ -67,6 +68,35 @@ const articleSchema =
         image: ogImage,
         url: canonical,
         mainEntityOfPage: canonical,
+      }
+    : null;
+
+const section = resolveSection(canonical.pathname);
+const crumbs = section
+  ? [
+      { name: SITE_NAME, item: new URL("/", Astro.site).href },
+      ...(canonical.pathname !== section.href
+        ? [
+            {
+              name: section.label,
+              item: new URL(section.href, Astro.site).href,
+            },
+          ]
+        : []),
+      ...(title ? [{ name: title }] : []),
+    ]
+  : [];
+
+const breadcrumbSchema =
+  crumbs.length > 1
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((crumb, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          ...crumb,
+        })),
       }
     : null;
 ---
@@ -151,6 +181,15 @@ const articleSchema =
       type="application/ld+json"
       set:html={JSON.stringify(personSchema)}
     />
+
+    {
+      breadcrumbSchema && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(breadcrumbSchema)}
+        />
+      )
+    }
 
     {
       articleSchema && (
