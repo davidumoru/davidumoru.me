@@ -27,16 +27,41 @@ interface TweetData {
 
 const { id } = Astro.props;
 
-const token = ((Number(id) / 1e15) * Math.PI)
-  .toString(36)
-  .replace(/(0+|\.)/g, "");
+interface FxTweet {
+  text: string;
+  lang?: string;
+  created_at: string;
+  likes?: number;
+  replies?: number;
+  author: {
+    name: string;
+    screen_name: string;
+    avatar_url: string;
+    verification?: { verified?: boolean };
+  };
+  media?: { photos?: { url: string; width: number; height: number }[] };
+}
 
 let tweet: TweetData | null = null;
 try {
-  const res = await fetch(
-    `https://cdn.syndication.twimg.com/tweet-result?id=${id}&token=${token}&lang=en`,
-  );
-  if (res.ok) tweet = await res.json();
+  const res = await fetch(`https://api.fxtwitter.com/status/${id}`);
+  if (res.ok) {
+    const fx: FxTweet = (await res.json()).tweet;
+    tweet = {
+      text: fx.text,
+      lang: fx.lang,
+      created_at: fx.created_at,
+      favorite_count: fx.likes,
+      conversation_count: fx.replies,
+      user: {
+        name: fx.author.name,
+        screen_name: fx.author.screen_name,
+        profile_image_url_https: fx.author.avatar_url,
+        is_blue_verified: fx.author.verification?.verified,
+      },
+      photos: fx.media?.photos,
+    };
+  }
 } catch {}
 
 const href = tweet
