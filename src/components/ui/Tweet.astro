@@ -5,81 +5,79 @@ interface Props {
   id: string;
 }
 
-interface TweetData {
-  text: string;
-  lang?: string;
-  created_at: string;
-  favorite_count?: number;
-  conversation_count?: number;
-  display_text_range?: [number, number];
-  user: {
-    name: string;
-    screen_name: string;
-    profile_image_url_https: string;
-    profile_image_shape?: string;
-    is_blue_verified?: boolean;
-  };
-  entities?: {
-    urls?: { url: string; display_url: string }[];
-  };
-  photos?: { url: string; width: number; height: number }[];
+interface Media {
+  url: string;
+  width: number;
+  height: number;
+  video?: boolean;
 }
 
-const { id } = Astro.props;
+interface TweetData {
+  html: string;
+  lang?: string;
+  date: Date;
+  likes?: number;
+  replies?: number;
+  name: string;
+  handle: string;
+  avatar: string;
+  verified?: boolean;
+  media: Media[];
+  replyingTo?: string;
+  quote?: TweetData;
+}
 
 interface FxTweet {
   text: string;
+  raw_text?: {
+    text: string;
+    display_text_range?: [number, number];
+    facets?: { type: string; original?: string; display?: string }[];
+  };
   lang?: string;
   created_at: string;
   likes?: number;
   replies?: number;
+  replying_to?: string | null;
   author: {
     name: string;
     screen_name: string;
     avatar_url: string;
     verification?: { verified?: boolean };
   };
-  media?: { photos?: { url: string; width: number; height: number }[] };
+  media?: {
+    photos?: { url: string; width: number; height: number }[];
+    videos?: { thumbnail_url: string; width: number; height: number }[];
+  };
+  quote?: FxTweet;
 }
 
-let tweet: TweetData | null = null;
-try {
-  const res = await fetch(`https://api.fxtwitter.com/status/${id}`);
-  if (res.ok) {
-    const fx: FxTweet = (await res.json()).tweet;
-    tweet = {
-      text: fx.text,
-      lang: fx.lang,
-      created_at: fx.created_at,
-      favorite_count: fx.likes,
-      conversation_count: fx.replies,
-      user: {
-        name: fx.author.name,
-        screen_name: fx.author.screen_name,
-        profile_image_url_https: fx.author.avatar_url,
-        is_blue_verified: fx.author.verification?.verified,
-      },
-      photos: fx.media?.photos,
-    };
-  }
-} catch {}
-
-const href = tweet
-  ? `https://x.com/${tweet.user.screen_name}/status/${id}`
-  : `https://x.com/i/status/${id}`;
+const { id } = Astro.props;
 
 const escape = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-function body(tweet: TweetData) {
-  const range = tweet.display_text_range;
-  const raw = range
-    ? Array.from(tweet.text).slice(range[0], range[1]).join("")
-    : tweet.text;
+const isStatusLink = (display = "") =>
+  /^(x|twitter)\.com\/[^/]+\/statu/.test(display);
 
-  let text = escape(raw);
-  for (const url of tweet.entities?.urls ?? []) {
-    text = text.replaceAll(url.url, escape(url.display_url));
+function body(fx: FxTweet) {
+  const raw = fx.raw_text;
+  const range = raw?.display_text_range;
+  const source = raw?.text ?? fx.text;
+  let text = escape(
+    range ? Array.from(source).slice(range[0], range[1]).join("") : source,
+  );
+
+  for (const facet of raw?.facets ?? []) {
+    if (!facet.original || (facet.type !== "url" && facet.type !== "media")) {
+      continue;
+    }
+    const hide =
+      facet.type === "media" || (fx.quote && isStatusLink(facet.display));
+    text = text.replaceAll(
+      facet.original,
+      hide ? "" : escape(facet.display ?? ""),
+    );
   }
 
   return text
@@ -89,38 +87,75 @@ function body(tweet: TweetData) {
     .join("");
 }
 
+function toTweet(fx: FxTweet): TweetData {
+  return {
+    html: body(fx),
+    lang: fx.lang,
+    date: new Date(fx.created_at),
+    likes: fx.likes,
+    replies: fx.replies,
+    name: fx.author.name,
+    handle: fx.author.screen_name,
+    avatar: fx.author.avatar_url,
+    verified: fx.author.verification?.verified,
+    media: [
+      ...(fx.media?.photos ?? []),
+      ...(fx.media?.videos ?? []).map((video) => ({
+        url: video.thumbnail_url,
+        width: video.width,
+        height: video.height,
+        video: true,
+      })),
+    ],
+    replyingTo: fx.replying_to ?? undefined,
+    quote: fx.quote ? toTweet(fx.quote) : undefined,
+  };
+}
+
+let tweet: TweetData | null = null;
+try {
+  const res = await fetch(`https://api.fxtwitter.com/status/${id}`);
+  if (res.ok) tweet = toTweet((await res.json()).tweet);
+} catch {}
+
+const href = tweet
+  ? `https://x.com/${tweet.handle}/status/${id}`
+  : `https://x.com/i/status/${id}`;
+
 const compact = (count?: number) =>
   !count
     ? null
-    : count >= 1000
-      ? `${(count / 1000).toFixed(1).replace(/\.0$/, "")}K`
-      : count.toLocaleString("en-US");
+    : count >= 1e6
+      ? `${(count / 1e6).toFixed(1).replace(/\.0$/, "")}M`
+      : count >= 1000
+        ? `${(count / 1000).toFixed(1).replace(/\.0$/, "")}K`
+        : count.toLocaleString("en-US");
 
-const when = tweet ? new Date(tweet.created_at) : null;
-const time = when?.toLocaleTimeString("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "UTC",
-});
-const date = when?.toLocaleDateString("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const formatTime = (date: Date) =>
+  date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  });
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
-const likes = compact(tweet?.favorite_count);
-const replies = compact(tweet?.conversation_count);
-const square = tweet?.user.profile_image_shape === "Square";
+const likes = compact(tweet?.likes);
+const replies = compact(tweet?.replies);
 ---
 
 {
   tweet ? (
     <a class="tweet" href={href} target="_blank" rel="noopener">
       <span class="tweet-head">
-        <span class:list={["tweet-avatar", { "is-square": square }]}>
+        <span class="tweet-avatar">
           <img
-            src={tweet.user.profile_image_url_https.replace("_normal", "_x96")}
+            src={tweet.avatar}
             alt=""
             width="48"
             height="48"
@@ -129,35 +164,101 @@ const square = tweet?.user.profile_image_shape === "Square";
         </span>
         <span class="tweet-who">
           <span class="tweet-name">
-            {tweet.user.name}
-            {tweet.user.is_blue_verified && (
+            {tweet.name}
+            {tweet.verified && (
               <Icon name="sealCheck" variant="fill" size={16} />
             )}
           </span>
-          <span class="tweet-handle">@{tweet.user.screen_name}</span>
+          <span class="tweet-handle">@{tweet.handle}</span>
         </span>
       </span>
 
-      <span class="tweet-body" lang={tweet.lang} set:html={body(tweet)} />
+      {tweet.replyingTo && (
+        <span class="tweet-reply">
+          Replying to{" "}
+          <span class="tweet-reply-handle">@{tweet.replyingTo}</span>
+        </span>
+      )}
 
-      {tweet.photos?.length ? (
+      {tweet.html && (
+        <span class="tweet-body" lang={tweet.lang} set:html={tweet.html} />
+      )}
+
+      {tweet.media.length ? (
         <span class="tweet-media">
-          {tweet.photos.map((photo) => (
+          {tweet.media.map((item) => (
             <span class="tweet-photo">
               <img
-                src={photo.url}
+                src={item.url}
                 alt=""
-                width={photo.width}
-                height={photo.height}
+                width={item.width}
+                height={item.height}
                 loading="lazy"
               />
+              {item.video && (
+                <span class="tweet-play">
+                  <Icon name="play" variant="fill" size={20} />
+                </span>
+              )}
             </span>
           ))}
         </span>
       ) : null}
 
+      {tweet.quote && (
+        <span class="tweet-quote">
+          <span class="tweet-quote-head">
+            <span class="tweet-avatar is-small">
+              <img
+                src={tweet.quote.avatar}
+                alt=""
+                width="20"
+                height="20"
+                loading="lazy"
+              />
+            </span>
+            <span class="tweet-name">
+              {tweet.quote.name}
+              {tweet.quote.verified && (
+                <Icon name="sealCheck" variant="fill" size={16} />
+              )}
+            </span>
+            <span class="tweet-handle">
+              @{tweet.quote.handle} · {formatDate(tweet.quote.date)}
+            </span>
+          </span>
+          {tweet.quote.html && (
+            <span
+              class="tweet-body is-quote"
+              lang={tweet.quote.lang}
+              set:html={tweet.quote.html}
+            />
+          )}
+          {tweet.quote.media.length ? (
+            <span class="tweet-media">
+              {tweet.quote.media.map((item) => (
+                <span class="tweet-photo">
+                  <img
+                    src={item.url}
+                    alt=""
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                  />
+                  {item.video && (
+                    <span class="tweet-play">
+                      <Icon name="play" variant="fill" size={20} />
+                    </span>
+                  )}
+                </span>
+              ))}
+            </span>
+          ) : null}
+        </span>
+      )}
+
       <span class="tweet-meta">
-        {time} · {date}
+        {formatTime(tweet.date)} · {formatDate(tweet.date)}
       </span>
 
       <span class="tweet-foot">
@@ -182,7 +283,7 @@ const square = tweet?.user.profile_image_shape === "Square";
       <span class="sr-only"> (opens in new tab)</span>
     </a>
   ) : (
-    <p class="tweet-fallback">
+    <p>
       <a href={href}>View this post on X</a>
     </p>
   )
@@ -240,8 +341,9 @@ const square = tweet?.user.profile_image_shape === "Square";
     block-size: 100%;
     object-fit: cover;
   }
-  .tweet-avatar.is-square {
-    border-radius: var(--radius-lg);
+  .tweet-avatar.is-small {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
   }
 
   .tweet-who {
@@ -285,6 +387,58 @@ const square = tweet?.user.profile_image_shape === "Square";
     display: block;
     inline-size: 100%;
     block-size: auto;
+    max-block-size: 32rem;
+    object-fit: cover;
+  }
+
+  .tweet-reply {
+    display: block;
+    margin-block-start: var(--space-md);
+    color: var(--text-subtle);
+    font-size: var(--fs-sm);
+  }
+  .tweet-reply + .tweet-body {
+    margin-block-start: var(--space-xs);
+  }
+  .tweet-reply-handle {
+    color: var(--text);
+  }
+
+  .tweet-quote {
+    display: block;
+    margin-block-start: var(--space-md);
+    padding: var(--space-md);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-border);
+  }
+  .tweet-quote-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    line-height: var(--lh-snug);
+  }
+  .tweet-quote-head .tweet-handle {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tweet-body.is-quote {
+    margin-block-start: var(--space-sm);
+  }
+
+  .tweet-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: auto;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    backdrop-filter: blur(6px);
   }
 
   .tweet-meta {
