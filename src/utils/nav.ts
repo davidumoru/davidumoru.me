@@ -15,9 +15,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/", label: "Home" },
       { href: "/about", label: "About" },
+      { href: "/work", label: "Work" },
       { href: "/posts", label: "Posts" },
       { href: "/lab", label: "Lab" },
-      { href: "/work", label: "Work" },
     ],
   },
   {
