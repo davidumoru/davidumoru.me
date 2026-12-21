@@ -71,6 +71,17 @@ const articleSchema =
       }
     : null;
 
+const websiteSchema =
+  canonical.pathname === "/"
+    ? {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: SITE_NAME,
+        alternateName: "davidumoru.me",
+        url: canonical,
+      }
+    : null;
+
 const section = resolveSection(canonical.pathname);
 const crumbs = section
   ? [
@@ -110,8 +121,10 @@ const breadcrumbSchema =
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={SITE_NAME} />
+    <meta name="robots" content="max-image-preview:large" />
     <link rel="canonical" href={canonical} />
 
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link
@@ -181,6 +194,15 @@ const breadcrumbSchema =
       type="application/ld+json"
       set:html={JSON.stringify(personSchema)}
     />
+
+    {
+      websiteSchema && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(websiteSchema)}
+        />
+      )
+    }
 
     {
       breadcrumbSchema && (
