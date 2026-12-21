@@ -6,7 +6,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { ogRoutes, type OgRoute } from "../../utils/og";
 
 const W = 1200;
-const H = 630;
+const H = 675;
 
 const asset = (p: string) => join(process.cwd(), "src/assets", p);
 
@@ -87,7 +87,8 @@ function card(route: OgRoute) {
         padding: "0 72px 0 64px",
         backgroundColor: "#ffffff",
         backgroundImage: `url(${bg})`,
-        backgroundSize: `${W}px ${H}px`,
+        backgroundSize: `${W}px 630px`,
+        backgroundRepeat: "no-repeat",
       },
       children: [
         {
