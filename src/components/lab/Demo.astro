@@ -7,6 +7,7 @@ interface Props {
 }
 
 const { name } = Astro.props;
+const id = name.replace(/\B[A-Z]/g, "-$&").toLowerCase();
 
 const tsx = import.meta.glob("./*/*.tsx", {
   query: "?raw",
@@ -37,7 +38,7 @@ const files = [
 ---
 
 <div class="demo">
-  <div class="stage">
+  <div class="stage" style={`view-transition-name: lab-${id}`}>
     <slot />
   </div>
   {

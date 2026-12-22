@@ -17,7 +17,7 @@ const dark = posters[`../content/lab/${entry.id}/poster-dark.png`]?.default;
 ---
 
 <a class="card" href={`/lab/${entry.id}`}>
-  <div class="preview">
+  <div class="preview" style={`view-transition-name: lab-${entry.id}`}>
     {
       light && (
         <Image
