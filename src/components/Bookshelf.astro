@@ -2,18 +2,6 @@
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 
-const MIN_LEAN = 9;
-const MAX_LEAN = 13;
-
-function lean(id: string): number {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  }
-  const unit = (hash % 1000) / 1000;
-  return Math.round((MIN_LEAN + unit * (MAX_LEAN - MIN_LEAN)) * 10) / 10;
-}
-
 const books = (await getCollection("books")).sort((a, b) =>
   a.data.title.localeCompare(b.data.title),
 );
@@ -30,21 +18,25 @@ const fill = [5, 4, 3, 2]
     books.map((book) => (
       <li
         class="bookshelf__slot"
-        style={[`--lean: ${lean(book.id)}deg`, book === books.at(-1) && fill]
+        style={[`--pages: ${book.data.pages}`, book === books.at(-1) && fill]
           .filter(Boolean)
           .join("; ")}
       >
         <span class="bookshelf__shadow" aria-hidden="true" />
         <div class="bookshelf__book">
-          <Image
-            src={book.data.cover}
-            alt={book.data.title}
-            inferSize
-            widths={[160, 320]}
-            sizes="154px"
-            loading="lazy"
-            decoding="async"
-          />
+          <span class="bookshelf__pages" aria-hidden="true" />
+          <span class="bookshelf__top" aria-hidden="true" />
+          <div class="bookshelf__cover">
+            <Image
+              src={book.data.cover}
+              alt={book.data.title}
+              inferSize
+              widths={[160, 320]}
+              sizes="154px"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
         </div>
       </li>
     ))
@@ -59,14 +51,21 @@ const fill = [5, 4, 3, 2]
     --overhang: var(--space-lg);
     --shelf-height: 1.125rem;
     --shelf-radius: var(--radius-sm);
-    --perspective: 36rem;
+    --shelf-depth: 1.75rem;
+    --shelf-front: 0.75rem;
+    --turn: -20deg;
+    --paper: oklch(0.93 0.025 88);
+    --paper-line: oklch(0.84 0.03 84);
+    --paper-shade: oklch(0.3 0.03 60 / 0.3);
+    --wood-top: oklch(0.76 0.055 75);
+    --wood-back: oklch(0.66 0.06 68);
     --wood: oklch(0.72 0.065 72);
     --wood-light: oklch(0.8 0.055 78);
     --wood-dark: oklch(0.58 0.07 60);
     --grain: oklch(0.5 0.06 55 / 0.14);
     --shelf-shadow: oklch(0.35 0.04 60 / 0.16);
     --shelf-shadow-far: oklch(0.35 0.04 60 / 0.08);
-    --book-shadow: oklch(0.25 0.02 60 / 0.12);
+    --book-shadow: oklch(0.22 0.04 55 / 0.5);
 
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, var(--book-width)));
@@ -90,38 +89,40 @@ const fill = [5, 4, 3, 2]
     --grain: oklch(0.25 0.04 50 / 0.22);
     --shelf-shadow: oklch(0 0 0 / 0.5);
     --shelf-shadow-far: oklch(0 0 0 / 0.3);
-    --book-shadow: oklch(0 0 0 / 0.4);
+    --book-shadow: oklch(0 0 0 / 0.65);
+    --paper: oklch(0.82 0.03 85);
+    --paper-line: oklch(0.72 0.032 82);
+    --wood-top: oklch(0.44 0.05 58);
+    --wood-back: oklch(0.32 0.04 52);
   }
 
   .bookshelf__slot {
     --start: calc(var(--gap-inline) / -2);
     --end: calc(var(--gap-inline) / -2);
+    --depth: calc(var(--pages) * 0.085px);
 
     position: relative;
+    perspective: 60rem;
+    perspective-origin: 50% calc(100% - 22rem);
   }
 
-  .bookshelf__slot::before,
   .bookshelf__slot::after {
     content: "";
     position: absolute;
-    inset-block-start: calc(100% - 2px);
+    z-index: -1;
+    inset-block-start: calc(100% + var(--shelf-front) - var(--shelf-depth));
     inset-inline: var(--start) var(--end);
-    block-size: calc(var(--shelf-height) + 2px);
+    block-size: calc(var(--shelf-depth) + var(--shelf-height));
     border-radius: var(--radius-start, 0) var(--radius-end, 0)
       var(--radius-end, 0) var(--radius-start, 0);
-    pointer-events: none;
-  }
-
-  .bookshelf__slot::before {
-    z-index: 1;
+    clip-path: inset(0 0 -2rem);
     box-shadow:
       0 2px 2px var(--shelf-shadow),
       0 8px 14px var(--shelf-shadow-far);
-  }
-
-  .bookshelf__slot::after {
-    z-index: 2;
+    pointer-events: none;
     background:
+      linear-gradient(var(--wood-back), var(--wood-top)) 0 0 / 100%
+        var(--shelf-depth) no-repeat,
       repeating-linear-gradient(
         transparent 0 2px,
         var(--grain) 2px 3px,
@@ -130,8 +131,8 @@ const fill = [5, 4, 3, 2]
         transparent 5.5px 9px
       ),
       linear-gradient(
-        var(--wood-light) 0 4px,
-        var(--wood) 4px calc(100% - 2px),
+        var(--wood-light) 0 calc(var(--shelf-depth) + 2px),
+        var(--wood) calc(var(--shelf-depth) + 2px) calc(100% - 2px),
         var(--wood-dark) calc(100% - 2px)
       );
   }
@@ -145,50 +146,80 @@ const fill = [5, 4, 3, 2]
 
   .bookshelf__shadow {
     position: absolute;
-    inset: 0;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--depth);
     background: var(--book-shadow);
-    filter: blur(10px);
+    box-shadow:
+      0 0 6px 2px var(--book-shadow),
+      6px 0 8px var(--book-shadow);
+    filter: blur(3px);
+    transform: rotateY(var(--turn)) rotateX(90deg);
     transform-origin: bottom center;
-    translate: 5px -2px;
-    transform: perspective(var(--perspective)) rotateX(var(--lean));
-    pointer-events: none;
     transition:
-      translate var(--duration-slow) var(--ease-out),
-      filter var(--duration-slow) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out),
       opacity var(--duration-slow) var(--ease-out);
   }
 
   .bookshelf__book {
     position: relative;
-    transform: perspective(var(--perspective)) rotateX(var(--lean));
+    transform: translateY(0) rotateY(var(--turn));
     transform-origin: bottom center;
-    background: var(--surface);
-    box-shadow: var(--shadow-xs);
-    transition:
-      transform var(--duration-slow) var(--ease-out),
-      translate var(--duration-slow) var(--ease-out);
+    transform-style: preserve-3d;
+    transition: transform var(--duration-slow) var(--ease-out);
   }
 
-  .bookshelf__book::after {
-    content: "";
+  .bookshelf__pages,
+  .bookshelf__top {
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px var(--image-outline);
-    pointer-events: none;
+    background-color: var(--paper);
   }
 
-  .bookshelf__book img {
+  .bookshelf__pages {
+    inset-block: 1px 0;
+    inset-inline-start: calc(100% - 1px);
+    inline-size: var(--depth);
+    background-image:
+      linear-gradient(
+        90deg,
+        var(--paper-shade),
+        transparent 30% 75%,
+        var(--paper-shade)
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 2px,
+        var(--paper-line) 2px 3px
+      );
+    transform: rotateY(90deg);
+    transform-origin: left center;
+  }
+
+  .bookshelf__top {
+    inset-inline: 0 1px;
+    inset-block-end: calc(100% - 1px);
+    block-size: var(--depth);
+    background-image: linear-gradient(var(--paper-line), transparent);
+    transform: rotateX(90deg);
+    transform-origin: bottom center;
+  }
+
+  .bookshelf__cover {
+    position: relative;
+    background: var(--surface);
+  }
+
+  .bookshelf__cover img {
     display: block;
     inline-size: 100%;
     block-size: auto;
   }
 
-  .bookshelf__book::before {
+  .bookshelf__cover::before {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 1;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
     pointer-events: none;
     background:
       linear-gradient(
@@ -211,14 +242,12 @@ const fill = [5, 4, 3, 2]
 
   @media (hover: hover) and (pointer: fine) {
     .bookshelf__slot:hover .bookshelf__shadow {
-      translate: 8px -3px;
-      filter: blur(12px);
-      opacity: 0.8;
+      transform: rotateY(0deg) rotateX(90deg);
+      opacity: 0.7;
     }
 
     .bookshelf__slot:hover .bookshelf__book {
-      transform: perspective(var(--perspective)) rotateX(0deg);
-      translate: 0 -4px;
+      transform: translateY(-6px) rotateY(0deg);
     }
   }
 
@@ -241,7 +270,7 @@ const fill = [5, 4, 3, 2]
   @media (48rem < width <= 64rem) {
     .bookshelf {
       --columns: 4;
-      --overhang: var(--space-sm);
+      --overhang: var(--space-md);
     }
 
     .bookshelf__slot:nth-child(4n + 1) {
@@ -263,7 +292,7 @@ const fill = [5, 4, 3, 2]
     .bookshelf {
       --columns: 3;
       --gap-inline: var(--space-3xl);
-      --overhang: var(--space-sm);
+      --overhang: var(--space-md);
     }
 
     .bookshelf__slot:nth-child(3n + 1) {
@@ -285,7 +314,7 @@ const fill = [5, 4, 3, 2]
     .bookshelf {
       --columns: 2;
       --gap-inline: var(--space-2xl);
-      --overhang: var(--space-sm);
+      --overhang: var(--space-md);
     }
 
     .bookshelf__slot:nth-child(2n + 1) {

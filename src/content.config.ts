@@ -107,6 +107,7 @@ const books = defineCollection({
     title: z.string(),
     author: z.string(),
     cover: z.url(),
+    pages: z.number().int().positive(),
   }),
 });
 
