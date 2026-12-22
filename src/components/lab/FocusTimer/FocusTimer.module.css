@@ -2,14 +2,15 @@
   --red: #e5484d;
 
   display: grid;
+  grid-template-rows: 1fr auto 1fr;
   place-items: center;
-  align-content: center;
   gap: 1.25rem;
   block-size: 100%;
   padding: var(--space-lg);
 }
 
 .dial {
+  grid-row: 2;
   position: relative;
   display: grid;
   place-items: center;
@@ -152,6 +153,8 @@
 }
 
 .footer {
+  grid-row: 3;
+  align-self: start;
   display: grid;
   place-items: center;
   block-size: 2.5rem;
