@@ -132,10 +132,7 @@ const error = Astro.url.searchParams.get("error");
     }
     {
       error === "flagged" && (
-        <Alert
-          type="error"
-          message="Your message was flagged, so it wasn't posted."
-        />
+        <Alert type="error" message="Your message was flagged." />
       )
     }
   </div>
