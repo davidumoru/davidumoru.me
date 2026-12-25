@@ -44,6 +44,11 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
+      JEV_API_KEY: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
     },
   },
 
