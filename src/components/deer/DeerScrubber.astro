@@ -1,0 +1,130 @@
+---
+import styles from "./deer.module.css";
+
+interface Props {
+  original: string;
+  brightened: string;
+  movement: string;
+  labels: string;
+}
+
+const { original, brightened, movement, labels } = Astro.props;
+const views = [
+  { name: "What you see", src: original },
+  { name: "Brightened", src: brightened },
+  { name: "What moved", src: movement },
+  { name: "SegNet's labels", src: labels },
+];
+---
+
+<div class={styles.card} data-deer-scrubber>
+  <div class={styles.views}>
+    {
+      views.map(({ name, src }) => (
+        <div class={styles.view}>
+          <div
+            class={styles.sprite}
+            role="img"
+            aria-label={`${name} at 20.0 seconds`}
+            data-name={name}
+            style={`background-image: url("${src}")`}
+          />
+          <span class={styles.tag}>{name}</span>
+        </div>
+      ))
+    }
+  </div>
+  <input
+    class={styles.range}
+    type="range"
+    min="0"
+    max="24"
+    value="0"
+    autocomplete="off"
+    aria-label="Time in the clip"
+    aria-valuetext="20.0 seconds, 71 miles per hour"
+    style="--pct: 0%"
+  />
+  <div class={styles.bar}>
+    <span class={styles.status}>
+      <span class={styles.mono} data-reading>20.0s · 71 mph</span>
+      <span data-note>Nothing yet.</span>
+    </span>
+    <button type="button" class={styles.button}>Play</button>
+  </div>
+</div>
+
+<script>
+  const START = 20;
+  const FPS = 12;
+  const COLS = 5;
+  const MPH = [
+    71, 71, 71, 71, 71, 71, 70, 70, 69, 69, 67, 66, 65, 63, 61, 59, 57, 56, 54,
+    52, 51, 49, 47, 46, 45,
+  ];
+  const LAST = MPH.length - 1;
+
+  function note(time: number) {
+    if (time < 20.55) return "Nothing yet.";
+    if (time < 20.75) return "A faint shape, if you brighten it.";
+    if (time < 20.95) return "Brightened, that's a deer.";
+    if (time < 21.2) return "Now you can just about see it yourself.";
+    if (time < 21.3) return "SegNet marks bits of the deer as lane lines.";
+    return "Impossible to miss. SegNet says road.";
+  }
+
+  function init(root: HTMLElement) {
+    const sprites = root.querySelectorAll<HTMLElement>("[data-name]");
+    const range = root.querySelector("input")!;
+    const reading = root.querySelector("[data-reading]")!;
+    const caption = root.querySelector("[data-note]")!;
+    const button = root.querySelector("button")!;
+    let timer = 0;
+
+    const show = (frame: number) => {
+      const time = START + frame / FPS;
+      const seconds = time.toFixed(1);
+      range.value = String(frame);
+      range.style.setProperty("--pct", `${(frame / LAST) * 100}%`);
+      range.setAttribute(
+        "aria-valuetext",
+        `${seconds} seconds, ${MPH[frame]} miles per hour`,
+      );
+      sprites.forEach((sprite) => {
+        sprite.style.backgroundPosition = `${(frame % COLS) * 25}% ${Math.floor(frame / COLS) * 25}%`;
+        sprite.ariaLabel = `${sprite.dataset.name} at ${seconds} seconds`;
+      });
+      reading.textContent = `${seconds}s · ${MPH[frame]} mph`;
+      caption.textContent = note(time);
+    };
+
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      button.textContent = "Play";
+    };
+
+    range.addEventListener("input", () => {
+      stop();
+      show(range.valueAsNumber);
+    });
+
+    button.addEventListener("click", () => {
+      if (timer) return stop();
+      if (range.valueAsNumber >= LAST) show(0);
+      button.textContent = "Pause";
+      timer = window.setInterval(() => {
+        show(range.valueAsNumber + 1);
+        if (range.valueAsNumber >= LAST) stop();
+      }, 200);
+    });
+
+    document.addEventListener("astro:before-swap", stop, { once: true });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-deer-scrubber]")
+      .forEach(init);
+  });
+</script>

@@ -1,0 +1,104 @@
+---
+import styles from "./deer.module.css";
+
+interface Props {
+  photo: string;
+  map: string;
+  alt: string;
+}
+
+const { photo, map, alt } = Astro.props;
+const labels = [
+  { name: "road", rgb: "70 70 78" },
+  { name: "lane lines", rgb: "255 92 60" },
+  { name: "not road", rgb: "110 150 220" },
+  { name: "things that move", rgb: "250 200 60" },
+  { name: "our own car", rgb: "60 180 110" },
+];
+---
+
+<div class={styles.card} data-label-layers data-photo={photo} data-map={map}>
+  <div class={styles.stage}>
+    <canvas width="512" height="384" role="img" aria-label={alt}></canvas>
+  </div>
+  <div class={styles.chips} role="group" aria-label="Labels">
+    {
+      labels.map(({ name, rgb }) => (
+        <button
+          type="button"
+          class={styles.button}
+          aria-pressed="false"
+          data-rgb={rgb}
+        >
+          <i style={`background: rgb(${rgb})`} />
+          {name}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  async function pixels(src: string, width: number, height: number) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(img, 0, 0, width, height);
+    return ctx.getImageData(0, 0, width, height).data;
+  }
+
+  async function init(root: HTMLElement) {
+    const canvas = root.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d")!;
+    const { width, height } = canvas;
+    const buttons = [...root.querySelectorAll("button")];
+    const colours = buttons.map((b) => b.dataset.rgb!.split(" ").map(Number));
+    let photo: Uint8ClampedArray | undefined;
+    let ids: Uint8Array;
+    let only = -1;
+
+    const draw = () => {
+      if (!photo) return;
+      const out = ctx.createImageData(width, height);
+      out.data.set(photo);
+      ids.forEach((id, i) => {
+        const mix = only < 0 ? 0.6 : only === id ? 0.9 : 0;
+        const dim = only < 0 || only === id ? 1 : 0.4;
+        for (let k = i * 4, c = 0; c < 3; k++, c++)
+          out.data[k] = (out.data[k] * (1 - mix) + colours[id][c] * mix) * dim;
+      });
+      ctx.putImageData(out, 0, 0);
+    };
+
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => {
+        only = only === i ? -1 : i;
+        buttons.forEach((b, j) => (b.ariaPressed = String(only === j)));
+        draw();
+      }),
+    );
+
+    const [photoPixels, mapPixels] = await Promise.all([
+      pixels(root.dataset.photo!, width, height),
+      pixels(root.dataset.map!, width, height),
+    ]);
+    ids = Uint8Array.from({ length: width * height }, (_, i) => {
+      const distances = colours.map((rgb) =>
+        rgb.reduce((sum, v, c) => sum + (v - mapPixels[i * 4 + c]) ** 2, 0),
+      );
+      return distances.indexOf(Math.min(...distances));
+    });
+    photo = photoPixels;
+    draw();
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-label-layers]")
+      .forEach((root) => init(root).catch(() => {}));
+  });
+</script>

@@ -1,0 +1,78 @@
+---
+import styles from "./deer.module.css";
+
+interface Props {
+  src: string;
+}
+
+const { src } = Astro.props;
+---
+
+<div class={styles.card} data-spot-the-deer>
+  <div class={styles.stage}>
+    <video
+      src={src}
+      muted
+      playsinline
+      preload="auto"
+      aria-label="Night drive on a highway, seen from the car"></video>
+  </div>
+  <div class={styles.bar}>
+    <span class={styles.status} aria-live="polite">
+      Press the button the moment you see a deer.
+    </span>
+    <button type="button" class={styles.button}>Start</button>
+  </div>
+</div>
+
+<script>
+  const CLIP_START = 17;
+  const CAR_SLOWS = 20.5;
+
+  function verdict(at: number) {
+    const gap = at - CAR_SLOWS;
+    if (gap < -0.1) return "Too early. There's nothing there yet.";
+    if (gap < 0.15) return "Same time as the car. Did you scrub ahead?";
+    return `The car started slowing ${gap.toFixed(1)}s before you.`;
+  }
+
+  function init(root: HTMLElement) {
+    const video = root.querySelector("video")!;
+    const status = root.querySelector("[aria-live]")!;
+    const button = root.querySelector("button")!;
+    let playing = false;
+
+    const show = (text: string, label: string) => {
+      status.textContent = text;
+      button.textContent = label;
+    };
+
+    button.addEventListener("click", async () => {
+      if (playing) {
+        playing = false;
+        video.pause();
+        show(verdict(CLIP_START + video.currentTime), "Again");
+        return;
+      }
+      video.currentTime = 0;
+      try {
+        await video.play();
+      } catch {
+        return;
+      }
+      playing = true;
+      show("Watching the road…", "Deer!");
+    });
+
+    video.addEventListener("ended", () => {
+      playing = false;
+      show("Too slow. The car was already braking.", "Again");
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-spot-the-deer]")
+      .forEach(init);
+  });
+</script>

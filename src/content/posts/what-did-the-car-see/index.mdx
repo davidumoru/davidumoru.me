@@ -1,0 +1,165 @@
+---
+title: "What Did the Car See?"
+description: "A Tesla dodged a deer its driver never saw. I used what I learned from comma's video compression challenge to try and work out what it might have seen."
+date: 2026-12-26
+status: live
+---
+
+import RichLink from "../../../components/ui/RichLink.astro";
+import Tweet from "../../../components/ui/Tweet.astro";
+import Video from "../../../components/ui/Video.astro";
+import LabelLayers from "../../../components/deer/LabelLayers.astro";
+import SpotTheDeer from "../../../components/deer/SpotTheDeer.astro";
+import DeerScrubber from "../../../components/deer/DeerScrubber.astro";
+import comma from "../../../assets/logos/comma.svg";
+import challenge from "./challenge.mp4";
+import challengePoster from "./challenge-poster.jpg";
+import challengeFrame from "./challenge-frame.jpg";
+import challengeLabels from "./challenge-labels.png";
+import deer from "./deer.mp4";
+import anotherDeer from "./another-deer.mp4";
+import anotherDeerPoster from "./another-deer-poster.jpg";
+import original from "./deer-original.webp";
+import brightened from "./deer-brightened.webp";
+import movement from "./deer-movement.webp";
+import labels from "./deer-labels.webp";
+
+I've been a fan of <RichLink href="https://comma.ai" icon={comma} description="Comma makes a driver assistance device for existing cars, and openpilot, the open source software that runs on it.">comma</RichLink> for a while now.
+If you're not familiar, they make a small device that turns your car into a self-driving car.
+They also maintain [openpilot](https://github.com/commaai/openpilot), the open source software that runs on it.
+It's a pretty cool company, and I like to keep an eye on what they're up to.
+
+Anyways, sometime in October I was going through their site and their challenges, looking for something I could try.
+Then I came across the [video compression challenge](https://github.com/commaai/comma_video_compression_challenge).
+
+## The challenge
+
+Basically, you get a one minute 37.5 MB driving clip and you have to make it as small as you possibly can.
+
+The final compressed video is judged by two neural networks, SegNet and PoseNet.
+
+- **SegNet** looks at a frame of the video and labels every pixel. (Road, lane lines, cars, etc.)
+- **PoseNet** looks at two frames from the video and works out how the car moved.
+
+Btw, how the final video looks doesn't even matter.
+The closer the networks' answers are to what they said about the original, and the smaller the file, the better your score.
+
+Here's how SegNet's labels look on a frame. Tap a label to see only that.
+
+<LabelLayers
+  photo={challengeFrame.src}
+  map={challengeLabels.src}
+  alt="A highway at night with SegNet's five labels painted over it in flat colours"
+/>
+
+From this, you can see that the road is one blob, the sky is another big one, and cars are the little yellow ones.
+I refer to them as blobs throughout this writing. (Not sure what the proper term is.)
+
+## My version
+
+So if SegNet only cares about the labels and not the actual look of the video, why send the video at all?
+We can just send the labels, then have a tiny program paint a picture that gets the same labels back.
+
+<Video
+  src={challenge}
+  poster={challengePoster}
+  label="The original drive, its labels, and the rebuilt version, side by side"
+>
+  The original, the labels, and what my version rebuilds.
+</Video>
+
+The video on the far right is the result of that. It kind of looks weird, but SegNet agrees with it on 99.9% of pixels.
+
+After a few iterations, the whole minute came down to 323 KB, which is about the size of one photo. It scored 0.371, where lower is better.
+With further optimisations, I'm sure it could have gone smaller. The 0.371 at the time would have placed 44th on the leaderboard. The first place was 0.136.
+
+## The deer
+
+Then about a month after, I came across this post on X.
+
+<Tweet id="2122884601312125319" />
+
+The driver didn't see the deer, but the Tesla did.
+
+Here is a few seconds of that drive. You can try it yourself to see how fast you would have reacted compared to the car.
+Click 'Start' and once you see the deer, click 'Deer!'
+
+<SpotTheDeer src={deer} />
+
+In the original video, you can see the Tesla already slowing down about half a second before the deer becomes visible.
+When I first saw this, it reminded me of the blobs from the compression challenge for some reason.
+Maybe the car sees the road as flat shapes, maybe it never needed to see a _deer_. Maybe it just saw <mark>a blob, moving, where there shouldn't be one</mark>.
+Now I wouldn't know, I'm not an expert in self-driving cars or computer vision. At least, not yet.
+
+Anyways, I was curious and I ran a few tests of my own on the clip.
+
+## The test
+
+So I took the two second part of the video where the deer appears and looked at them four ways:
+the video as it is, the same video brightened, only the parts that changed between frames, and SegNet's labels.
+
+You can scrub through to see how they compare over time.
+
+<DeerScrubber
+  original={original.src}
+  brightened={brightened.src}
+  movement={movement.src}
+  labels={labels.src}
+/>
+
+From this, three things stood out to me.
+
+1. **The deer is there before you can see it.**
+   On the brightened version of the video, there's a faint shape at 20.6 seconds.
+   With my eyes, I only get it at about 21. The car, however, starts slowing right around that first faint shape.
+
+   Btw, all it took was one line that stretches the dark parts of the picture so they're easier to see:
+
+   ```python title="bright.py"
+   bright = 255 * np.clip(frame / 110, 0, 1) ** 0.5
+   ```
+
+2. **There is a moving blob.**
+   You can see it in the third view. It's messy though which is understandable cos everything moves when you're driving. But yeah, it's there.
+
+   To get this view, you basically take a black and white frame, and then you subtract what was there a moment earlier, and brighten what's left, if that makes sense.
+   Here's the code I used to do that:
+
+   ```python title="movement.py"
+   before = np.median(frames[i - 12 : i - 4], axis=0)
+   moved = np.abs(frames[i] - before) * 6
+   ```
+
+3. **SegNet never sees the deer.**
+   It actually has a label for things that move, and animals are [meant to be in it](https://github.com/commaai/comma10k).
+   It even catches the headlights of a car far away. But it still counted the deer as part of the road.
+   For a moment, it thinks bits of it are lane lines lol.
+
+So my theory was half right. There was a blob, just not the kind I had in mind.
+
+## Another deer
+
+Under a quote of that same post, [someone replied](https://x.com/M_J_H25/status/2123546379373215915) with their own video.
+It's the same scenario but this time it looks like a person was driving. There's no "Self-Driving" on the screen, and the brake icon at the bottom left turns red.
+
+<Video
+  src={anotherDeer}
+  poster={anotherDeerPoster}
+  label="A second night drive, where a deer crosses and the driver brakes and swerves right"
+>
+  Clip from @M_J_H25 on X.
+</Video>
+
+I ran the same tests. Brightened, the deer shows up about 0.7 seconds before the truck starts to slow.
+In the first clip there was almost no gap. It's a different deer on a different road, so it's not a fair race, but still.
+And as for SegNet, the deer is still counted as part of the road.
+
+## Conclusion
+
+To be fair to comma, SegNet is only the judge for the challenge, not what drives their cars.
+I also gave it dark, compressed clips from cameras it wasn't trained on.
+And I can't tell you what the Tesla actually picked up or how it was able to divert just in time.
+Tesla doesn't say, and I only have the same clips and info you do.
+
+I don't know what I was hoping to get out of this post lmao but I hope you enjoyed reading it.
+I had fun writing it.
