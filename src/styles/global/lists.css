@@ -18,6 +18,11 @@ ol {
   margin-block-start: var(--space-sm);
 }
 
+.prose li > :where(* + :is(p, .code-tabs)),
+.prose li:has(> .code-tabs) + li {
+  margin-block-start: var(--space-md);
+}
+
 .prose ul > li::before {
   content: "—";
   position: absolute;
