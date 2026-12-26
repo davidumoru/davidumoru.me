@@ -2,7 +2,7 @@ export function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
     year: "numeric",
-    month: "long",
+    month: "short",
     day: "numeric",
   }).format(date);
 }
@@ -22,7 +22,7 @@ const dayIn = new Intl.DateTimeFormat("en-CA", {
 });
 const timeIn = partsIn({ hour: "numeric", minute: "2-digit" });
 const weekdayIn = partsIn({ weekday: "long" });
-const dateIn = partsIn({ month: "long", day: "numeric" });
+const dateIn = partsIn({ month: "short", day: "numeric" });
 
 function formatPlayedAt(iso: string, now = new Date()): string {
   const then = new Date(iso);
