@@ -203,6 +203,10 @@ const footIndex = step;
     overflow: hidden;
   }
 
+  html:has(#siteNavMenu[open]) .site-nav {
+    opacity: 0;
+  }
+
   .site-nav {
     --veil: 7rem;
 
@@ -370,7 +374,8 @@ const footIndex = step;
     max-block-size: 100%;
     padding: 0;
     border: none;
-    background: var(--background);
+    background: color-mix(in oklch, var(--background) 72%, transparent);
+    backdrop-filter: blur(20px);
     color: var(--text);
     outline: none;
     opacity: 0;
@@ -393,22 +398,7 @@ const footIndex = step;
   }
 
   .site-nav-menu::backdrop {
-    background: var(--background);
-    opacity: 0;
-    transition:
-      opacity var(--duration-fast) var(--ease-out),
-      display var(--duration-fast) var(--ease-out) allow-discrete,
-      overlay var(--duration-fast) var(--ease-out) allow-discrete;
-  }
-
-  .site-nav-menu[open]::backdrop {
-    opacity: 1;
-  }
-
-  @starting-style {
-    .site-nav-menu[open]::backdrop {
-      opacity: 0;
-    }
+    background: transparent;
   }
 
   .site-nav-menu-inner {
