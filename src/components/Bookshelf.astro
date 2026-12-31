@@ -100,6 +100,7 @@ const fill = [5, 4, 3, 2]
     --start: calc(var(--gap-inline) / -2);
     --end: calc(var(--gap-inline) / -2);
     --depth: calc(var(--pages) * 0.085px);
+    --excess: max(0px, var(--depth) - 4.75rem);
 
     position: relative;
     perspective: 60rem;
@@ -142,6 +143,11 @@ const fill = [5, 4, 3, 2]
       (var(--missing) * (100% + var(--gap-inline)) + var(--overhang)) * -1
     );
     --radius-end: var(--shelf-radius);
+  }
+
+  .bookshelf__book,
+  .bookshelf__shadow {
+    translate: var(--shift, 0px) 0 var(--excess);
   }
 
   .bookshelf__shadow {
@@ -285,6 +291,12 @@ const fill = [5, 4, 3, 2]
 
     .bookshelf__slot:last-child {
       --missing: var(--missing-4);
+    }
+  }
+
+  @media (width <= 48rem) {
+    .bookshelf__slot {
+      --shift: calc(var(--excess) * -0.65);
     }
   }
 
