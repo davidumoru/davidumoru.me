@@ -292,6 +292,8 @@ const { countries } = Astro.props;
 </style>
 
 <script>
+  import { play } from "../../utils/sound";
+
   let onDocumentClick: ((event: MouseEvent) => void) | null = null;
 
   function initFormStamp() {
@@ -351,6 +353,7 @@ const { countries } = Astro.props;
       select.dispatchEvent(new Event("change", { bubbles: true }));
       input.setCustomValidity("");
       close();
+      play("select");
     };
 
     const move = (step: number) => {

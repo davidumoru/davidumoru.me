@@ -118,6 +118,8 @@ const pileHeight = (cards.length - 1) * STEP + 30;
 </BaseLayout>
 
 <script>
+  import { play } from "../utils/sound";
+
   function initScraps() {
     const pile = document.querySelector<HTMLElement>(".scraps-pile");
     if (!pile) return;
@@ -187,6 +189,7 @@ const pileHeight = (cards.length - 1) * STEP + 30;
         event.preventDefault();
         card.setPointerCapture(event.pointerId);
         card.dataset.dragging = "true";
+        play("slide");
 
         const startX = event.clientX;
         const startY = event.clientY;
@@ -205,6 +208,7 @@ const pileHeight = (cards.length - 1) * STEP + 30;
         const drop = (e: PointerEvent) => {
           card.releasePointerCapture(e.pointerId);
           delete card.dataset.dragging;
+          play("pop");
           card.removeEventListener("pointermove", move);
           card.removeEventListener("pointerup", drop);
           card.removeEventListener("pointercancel", drop);

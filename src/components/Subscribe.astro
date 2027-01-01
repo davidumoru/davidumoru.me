@@ -228,6 +228,7 @@ const action =
             error.textContent = text;
             error.hidden = false;
           }
+          play("error");
         };
 
         form.addEventListener("submit", async (event) => {

@@ -187,6 +187,8 @@ const footIndex = step;
       trigger.setAttribute("aria-expanded", "false");
     });
 
+    menu.addEventListener("cancel", () => play("collapse"));
+
     menu.addEventListener("click", (event) => {
       if (event.target === menu) menu.close();
     });
