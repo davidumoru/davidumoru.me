@@ -78,6 +78,24 @@ const files = [
 
   setup();
   document.addEventListener("astro:page-load", setup);
+
+  // Returning to the lab, open the page at the card that was just left.
+  document.addEventListener("astro:before-swap", (event) => {
+    if (event.navigationType === "traverse") return;
+    const card = event.newDocument.querySelector(
+      `.card[href="${event.from.pathname}"]`,
+    );
+    if (!card) return;
+    document.addEventListener(
+      "astro:after-swap",
+      () => {
+        const { top, bottom } = card.getBoundingClientRect();
+        if (top < 0 || bottom > innerHeight)
+          card.scrollIntoView({ block: "center", behavior: "instant" });
+      },
+      { once: true },
+    );
+  });
 </script>
 
 <style>
