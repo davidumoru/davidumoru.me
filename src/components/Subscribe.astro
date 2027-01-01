@@ -32,9 +32,7 @@ const action =
       </div>
       <div class="success" role="status" aria-live="polite">
         <span class="check"><Icon name="checkCircle" size={18} /></span>
-        <span data-success-text
-          >You're on the list. Check your inbox to confirm.</span
-        >
+        <span data-success-text></span>
         <button type="button" class="relink" data-reset
           >Use a different email</button
         >
@@ -86,7 +84,7 @@ const action =
     ctx.scale(dpr, dpr);
 
     const s = getComputedStyle(input);
-    const textLeft = parseFloat(s.paddingLeft) || 0;
+    const textLeft = parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft);
     const textColor = s.color;
     ctx.clearRect(0, 0, w, h);
     ctx.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
@@ -260,8 +258,11 @@ const action =
             return;
           }
 
-          if (message && status === "existing") {
-            message.textContent = "You're already on the list.";
+          if (message) {
+            message.textContent =
+              status === "existing"
+                ? "You're already on the list."
+                : "You're on the list. Check your inbox to confirm.";
           }
 
           const done = () => {
@@ -278,11 +279,6 @@ const action =
 
         reset?.addEventListener("click", () => {
           form.dataset.state = "";
-          if (error) error.hidden = true;
-          if (message) {
-            message.textContent =
-              "You're on the list. Check your inbox to confirm.";
-          }
           if (button) {
             button.disabled = false;
             button.textContent = label;
@@ -311,8 +307,8 @@ const action =
     display: flex;
     gap: var(--space-sm);
     transition:
-      opacity var(--duration-normal) var(--ease-out),
-      transform var(--duration-normal) var(--ease-out);
+      opacity var(--duration-normal) var(--ease-out) var(--duration-fast),
+      transform var(--duration-normal) var(--ease-out) var(--duration-fast);
   }
   .success {
     grid-area: 1 / 1;
@@ -328,9 +324,9 @@ const action =
     visibility: hidden;
     transform: translateY(4px);
     transition:
-      opacity var(--duration-normal) var(--ease-out),
-      transform var(--duration-normal) var(--ease-out),
-      visibility var(--duration-normal);
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
+      visibility var(--duration-fast);
   }
   .relink {
     padding: 0;
@@ -351,26 +347,32 @@ const action =
     opacity: 0;
     transform: scale(0.25);
     filter: blur(4px);
-    transition:
-      opacity var(--duration-normal) cubic-bezier(0.2, 0, 0, 1) 80ms,
-      transform var(--duration-normal) cubic-bezier(0.2, 0, 0, 1) 80ms,
-      filter var(--duration-normal) cubic-bezier(0.2, 0, 0, 1) 80ms;
+    transition: 0s cubic-bezier(0.2, 0, 0, 1) var(--duration-fast);
+    transition-property: opacity, transform, filter;
   }
 
   .form[data-state="success"] .row {
     opacity: 0;
     transform: translateY(-4px);
     pointer-events: none;
+    transition-duration: var(--duration-fast);
+    transition-delay: 0s;
+  }
+  .form[data-state="success"] .input::placeholder {
+    color: transparent;
   }
   .form[data-state="success"] .success {
     opacity: 1;
     visibility: visible;
     transform: none;
+    transition-duration: var(--duration-normal);
+    transition-delay: var(--duration-fast);
   }
   .form[data-state="success"] .check {
     opacity: 1;
     transform: scale(1);
     filter: blur(0);
+    transition-duration: var(--duration-normal);
   }
   .field {
     position: relative;
